@@ -1904,11 +1904,11 @@
 
       return `
         <div class="page-fade">
-          <!-- Hero Welcome & Interactive 7-Slide Viewer -->
+          <!-- Hero Welcome, YouTube Video & Interactive 7-Slide Viewer -->
           <section class="bg-gradient-to-b from-ewha-light/70 via-white to-slate-50 border-b border-slate-200">
-            <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 lg:py-14">
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                <!-- Left: Lab Introduction -->
+            <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 lg:py-12">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                <!-- Left: Lab Introduction & YouTube Video -->
                 <div class="lg:col-span-6 space-y-5">
                   <h1 class="font-serif text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-900 leading-tight">
                     Welcome to<br />
@@ -1922,14 +1922,27 @@
                       Meet the PI
                     </button>
                   </div>
+
+                  <!-- Embedded YouTube Video Frame directly below Welcome -->
+                  <div class="pt-2 max-w-xl">
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shadow-md">
+                      <iframe
+                        src="https://www.youtube.com/embed/36ovK9bv94I?start=1&rel=0"
+                        title="Laboratory of Molecular Oncology Video"
+                        class="w-full h-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                      ></iframe>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Right: 7-Slide Interactive Showcase (Scaled to 50% width & height, Auto-Cycling) -->
+                <!-- Right: 7-Slide Interactive Showcase (Fixed 1:1 Square Frame for Uniform Transitions) -->
                 <div class="lg:col-span-6 flex justify-center">
-                  <div class="w-full max-w-[380px] sm:max-w-[420px] bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
-                    <div id="hero-slide-viewport" onclick="openSlideZoomModal(${state.slideIndex})" class="aspect-16/10 bg-slate-900 relative overflow-hidden cursor-zoom-in group">
+                  <div class="w-full max-w-[360px] sm:max-w-[380px] bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+                    <div id="hero-slide-viewport" onclick="openSlideZoomModal(${state.slideIndex})" class="w-full aspect-square bg-slate-900 relative overflow-hidden cursor-zoom-in group">
                       ${currentSlide.imageUrl
-                        ? `<img src="${escapeHtml(currentSlide.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(currentSlide.title)}" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300" />`
+                        ? `<img src="${escapeHtml(currentSlide.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(currentSlide.title)}" class="w-full h-full object-cover object-center group-hover:scale-102 transition-transform duration-300" />`
                         : renderScientificIllustration(currentSlide.visualType, currentSlide.title)
                       }
                       <div class="absolute top-2.5 right-2.5 z-20 px-2 py-0.5 rounded-lg bg-slate-950/75 text-white text-[11px] font-mono font-bold border border-white/15">
@@ -1939,14 +1952,14 @@
 
                     <div class="p-3.5 sm:p-4 bg-white">
                       <div class="flex items-start justify-between gap-3">
-                        <div>
-                          <div class="text-[11px] font-bold uppercase tracking-wider text-ewha-emerald">
+                        <div class="min-w-0">
+                          <div class="text-[11px] font-bold uppercase tracking-wider text-ewha-emerald truncate">
                             ${escapeHtml(currentSlide.title)}
                           </div>
-                          <h2 class="font-serif font-bold text-sm sm:text-base text-slate-900 mt-0.5 leading-snug">
+                          <h2 class="font-serif font-bold text-sm sm:text-base text-slate-900 mt-0.5 leading-snug line-clamp-1">
                             ${escapeHtml(currentSlide.subtitle)}
                           </h2>
-                          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                          <p class="text-xs text-slate-600 mt-1 leading-relaxed line-clamp-2 min-h-[2.5rem]">
                             ${escapeHtml(currentSlide.caption)}
                           </p>
                         </div>
@@ -1962,7 +1975,7 @@
                       </div>
 
                       <!-- Slide Dots & Admin Slide Controls -->
-                      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                      <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
                           ${slides.map((_, idx) => `
                             <button
@@ -1999,7 +2012,7 @@
             </div>
           </section>
 
-          <!-- 4 Core Research Pillars & Featured Lab Video -->
+          <!-- 4 Core Research Pillars & Selected Publications -->
           <section class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 sm:py-12">
             <div class="mb-6">
               <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Research Focus</span>
@@ -2031,62 +2044,48 @@
               `).join('')}
             </div>
 
-            <!-- Embedded YouTube Video Frame & Selected Publications Grid -->
-            <div class="mt-8 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
-                <div class="w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-200">
-                  <iframe
-                    src="https://www.youtube.com/embed/36ovK9bv94I?start=1&rel=0"
-                    title="Laboratory of Molecular Oncology Video"
-                    class="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen
-                  ></iframe>
+            <!-- Selected Publications -->
+            <div class="mt-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Recent Highlights</span>
+                  <h2 class="font-serif text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Selected Publications</h2>
                 </div>
+                <button type="button" onclick="navigateTo('PUBLICATION')" class="text-sm font-semibold text-ewha-green hover:text-ewha-emerald flex items-center gap-1">
+                  <span>View All ${LAB_DATA.publications.length} Publications</span>
+                  <span>→</span>
+                </button>
               </div>
 
-              <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
-                  <div>
-                    <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Recent Highlights</span>
-                    <h2 class="font-serif text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Selected Publications</h2>
-                  </div>
-                  <button type="button" onclick="navigateTo('PUBLICATION')" class="text-sm font-semibold text-ewha-green hover:text-ewha-emerald flex items-center gap-1">
-                    <span>View All ${LAB_DATA.publications.length} Publications</span>
-                    <span>→</span>
-                  </button>
-                </div>
-
-                <div class="divide-y divide-slate-100">
-                  ${featuredPubs.map((pub) => `
-                    <div class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div class="space-y-1">
-                        <div class="flex flex-wrap items-center gap-2 text-xs">
-                          <span class="px-2 py-0.5 rounded-md bg-ewha-green text-white font-bold">${pub.year}</span>
-                          <span class="font-bold text-ewha-emerald">${escapeHtml(pub.journal)}</span>
-                          <span class="text-slate-400">·</span>
-                          <span class="text-slate-500">${escapeHtml(pub.citation)}</span>
-                        </div>
-                        <h3 class="font-semibold text-slate-900 text-sm sm:text-base leading-snug">
-                          ${escapeHtml(pub.title)}
-                        </h3>
-                        <p class="text-xs text-slate-500">${escapeHtml(pub.authors)}</p>
+              <div class="divide-y divide-slate-100">
+                ${featuredPubs.map((pub) => `
+                  <div class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-2 py-0.5 rounded-md bg-ewha-green text-white font-bold">${pub.year}</span>
+                        <span class="font-bold text-ewha-emerald">${escapeHtml(pub.journal)}</span>
+                        <span class="text-slate-400">·</span>
+                        <span class="text-slate-500">${escapeHtml(pub.citation)}</span>
                       </div>
-                      <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
-                        ${pub.doi ? `
-                          <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-light text-slate-700 hover:text-ewha-green text-xs font-semibold transition">
-                            DOI ↗
-                          </a>
-                        ` : ''}
-                        ${pub.pdfUrl ? `
-                          <a href="${escapeHtml(pub.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition">
-                            PDF ↗
-                          </a>
-                        ` : ''}
-                      </div>
+                      <h3 class="font-semibold text-slate-900 text-sm sm:text-base leading-snug">
+                        ${escapeHtml(pub.title)}
+                      </h3>
+                      <p class="text-xs text-slate-500">${escapeHtml(pub.authors)}</p>
                     </div>
-                  `).join('')}
-                </div>
+                    <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+                      ${pub.doi ? `
+                        <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-light text-slate-700 hover:text-ewha-green text-xs font-semibold transition">
+                          DOI ↗
+                        </a>
+                      ` : ''}
+                      ${pub.pdfUrl ? `
+                        <a href="${escapeHtml(pub.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition">
+                          PDF ↗
+                        </a>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
               </div>
             </div>
           </section>
