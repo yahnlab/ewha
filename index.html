@@ -2401,32 +2401,26 @@
                 </svg>
               </div>
               <div class="text-xs font-semibold text-slate-500 flex items-center px-2">
-                Showing <span class="text-ewha-green font-bold mx-1">${filtered.length}</span> of ${allPubs.length} papers
+                Showing <span class="text-ewha-green font-bold mx-1">${filtered.length}</span> of ${allPubs.length} publications
               </div>
             </div>
 
-            <!-- Year Filter Pills -->
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-xs font-bold text-slate-400 uppercase mr-1">Year:</span>
               ${years.map((yr) => `
                 <button type="button" onclick="setPubYearFilter('${yr}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
-                  state.pubYearFilter === yr
-                    ? 'bg-ewha-green text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  state.pubYearFilter === yr ? 'bg-ewha-green text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }">
                   ${yr}
                 </button>
               `).join('')}
             </div>
 
-            <!-- Topic Filter Pills -->
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-xs font-bold text-slate-400 uppercase mr-1">Topic:</span>
               ${topics.map((tp) => `
-                <button type="button" onclick="setPubTopicFilter('${tp}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
-                  state.pubTopicFilter === tp
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                <button type="button" onclick="setPubTopicFilter('${tp}')" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${
+                  state.pubTopicFilter === tp ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }">
                   ${tp}
                 </button>
@@ -2437,23 +2431,24 @@
           <!-- Publication List -->
           <div class="space-y-4">
             ${filtered.length === 0 ? `
-              <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
-                No publications match your current filter criteria.
+              <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+                No publications match the selected filters.
               </div>
-            ` : filtered.map(({ pub, originalIdx }, displayIdx) => {
+            ` : filtered.map(({ pub, originalIdx }) => {
               const isExpanded = !!state.expandedAbstracts[pub.id];
               return `
                 <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs hover:border-ewha-emerald/40 transition">
-                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                     <div class="space-y-1.5 flex-1">
                       <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <span class="font-mono font-bold text-slate-400">#${filtered.length - displayIdx}</span>
                         <span class="px-2.5 py-0.5 rounded-md bg-ewha-green text-white font-bold">${pub.year}</span>
                         <span class="px-2.5 py-0.5 rounded-md bg-ewha-light text-ewha-green font-semibold">${escapeHtml(pub.topic)}</span>
-                        ${pub.highlight ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">Featured</span>` : ''}
+                        <span class="font-bold text-slate-800">${escapeHtml(pub.journal)}</span>
+                        <span class="text-slate-400">·</span>
+                        <span class="text-slate-500">${escapeHtml(pub.citation)}</span>
                       </div>
 
-                      <h2 class="font-serif text-base sm:text-lg font-bold text-slate-900 leading-snug pt-0.5">
+                      <h2 class="font-serif text-base sm:text-lg font-bold text-slate-900 leading-snug">
                         ${escapeHtml(pub.title)}
                       </h2>
 
@@ -2461,63 +2456,47 @@
                         ${escapeHtml(pub.authors)}
                       </p>
 
-                      <div class="text-xs sm:text-sm pt-0.5">
-                        <span class="font-bold italic text-ewha-emerald">${escapeHtml(pub.journal)}</span>
-                        <span class="text-slate-600 ml-1.5">${escapeHtml(pub.citation)}</span>
-                      </div>
-                    </div>
-
-                    <!-- Action Links -->
-                    <div class="flex flex-wrap sm:flex-col items-start sm:items-end gap-2 shrink-0 text-xs">
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        ${pub.doi ? `
-                          <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-green text-slate-700 hover:text-white font-semibold transition">
-                            DOI ↗
-                          </a>
-                        ` : ''}
-                        ${pub.pmid ? `
-                          <a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pub.pmid)}/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-800 text-slate-700 hover:text-white font-semibold transition">
-                            PubMed ↗
-                          </a>
-                        ` : ''}
-                        ${pub.pdfUrl ? `
-                          <a href="${escapeHtml(pub.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
-                            Drive PDF ↗
-                          </a>
-                        ` : ''}
-                        ${pub.abstract ? `
-                          <button type="button" onclick="togglePubAbstract('${escapeHtml(pub.id)}')" class="px-3 py-1.5 rounded-lg bg-ewha-light hover:bg-emerald-100 text-ewha-green font-semibold transition">
-                            ${isExpanded ? 'Hide Abstract' : 'Abstract'}
-                          </button>
-                        ` : ''}
-                      </div>
-
-                      ${state.isAdmin ? `
-                        <div class="flex items-center gap-1.5 pt-1">
-                          <button type="button" onclick="openPublicationEditorModal(${originalIdx})" class="px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold">Edit / PDF</button>
-                          <button type="button" onclick="deletePublication(${originalIdx})" class="px-2.5 py-1 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">Delete</button>
+                      ${isExpanded && pub.abstract ? `
+                        <div class="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                          <span class="font-bold text-slate-900 block mb-1">Abstract</span>
+                          ${escapeHtml(pub.abstract)}
                         </div>
                       ` : ''}
                     </div>
-                  </div>
 
-                  ${isExpanded && pub.abstract ? `
-                    <div class="mt-4 pt-4 border-t border-slate-100 text-xs sm:text-sm text-slate-600 bg-slate-50/80 p-4 rounded-xl leading-relaxed">
-                      <span class="font-bold text-slate-800 block mb-1">Abstract Summary</span>
-                      ${escapeHtml(pub.abstract)}
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                      ${pub.abstract ? `
+                        <button type="button" onclick="togglePubAbstract('${escapeHtml(pub.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                          ${isExpanded ? 'Hide Abstract' : 'Abstract'}
+                        </button>
+                      ` : ''}
+                      ${pub.doi ? `
+                        <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ewha-light hover:bg-ewha-green text-ewha-green hover:text-white text-xs font-bold transition">
+                          DOI ↗
+                        </a>
+                      ` : ''}
+                      ${pub.pmid ? `
+                        <a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pub.pmid)}/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-800 text-slate-700 hover:text-white text-xs font-semibold transition">
+                          PubMed ↗
+                        </a>
+                      ` : ''}
+                      ${pub.pdfUrl ? `
+                        <a href="${escapeHtml(pub.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-bold transition">
+                          Drive PDF ↗
+                        </a>
+                      ` : ''}
+                      ${state.isAdmin ? `
+                        <button type="button" onclick="openPublicationEditorModal(${originalIdx})" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">Edit / PDF</button>
+                        <button type="button" onclick="deletePublication(${originalIdx})" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold">Delete</button>
+                      ` : ''}
                     </div>
-                  ` : ''}
+                  </div>
                 </article>
               `;
             }).join('')}
           </div>
         </div>
       `;
-    }
-
-    function updatePubSearch(val) {
-      state.pubSearchQuery = val;
-      renderCurrentPage();
     }
 
     function setPubYearFilter(yr) {
@@ -2530,18 +2509,33 @@
       renderCurrentPage();
     }
 
+    function updatePubSearch(val) {
+      state.pubSearchQuery = val;
+      renderCurrentPage();
+    }
+
     function togglePubAbstract(pubId) {
       state.expandedAbstracts[pubId] = !state.expandedAbstracts[pubId];
       renderCurrentPage();
     }
 
     // =========================================================================
-    // 10. PAGE 5: GALLERY (Google Drive Link First + Batch Drive Linker)
+    // 10. PAGE 5: GALLERY (Minimalist Natural-Aspect Masonry Photo Grid)
     // =========================================================================
+    function normalizeGalleryCategory(rawCat) {
+      const val = (rawCat || '').trim().toLowerCase();
+      if (val === 'conferences' || val === 'conference') return 'Conferences';
+      if (val === 'lab events' || val === 'lab event') return 'Lab Events';
+      return 'Etc';
+    }
+
     function renderGalleryPage() {
-      const categories = ['All', 'Microscopy', 'Conferences', 'Lab Events'];
+      const categories = ['All', 'Lab Events', 'Conferences', 'Etc'];
       const items = (LAB_DATA.galleryItems || [])
-        .map((item, originalIdx) => ({ item, originalIdx }))
+        .map((item, originalIdx) => ({
+          item: Object.assign({}, item, { category: normalizeGalleryCategory(item.category) }),
+          originalIdx
+        }))
         .filter(({ item }) => state.galleryFilter === 'All' || item.category === state.galleryFilter);
 
       return `
@@ -2549,98 +2543,79 @@
           <!-- Page Header -->
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
-              <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Lab Archive &amp; Board</span>
+              <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Lab Archive</span>
               <h1 class="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Gallery</h1>
-              <p class="text-sm sm:text-base text-slate-600 mt-2">
-                Microscopy imaging, academic conferences, and laboratory events at Ewha Womans University College of Medicine.
-              </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
-              <!-- Import Multiple Existing Photos from Google Drive -->
-              <button type="button" onclick="openGoogleDriveBrowserModal(-1)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>Import from Google Drive</span>
+              <button type="button" onclick="openGoogleDriveBrowserModal(-1)" class="px-4 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
+                Import from Google Drive
               </button>
-
-              <!-- Batch Google Drive Link Importer -->
-              <button type="button" onclick="openBatchDriveGalleryModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                </svg>
-                <span>Paste Drive Links</span>
+              <button type="button" onclick="openBatchDriveGalleryModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition">
+                Paste Drive Links
               </button>
-
               ${state.isAdmin ? `
-                <button type="button" onclick="openGalleryEditorModal(-1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-xs transition">
-                  [+ New Post]
+                <button type="button" onclick="openGalleryEditorModal(-1)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs">
+                  [+ Add Photo]
                 </button>
               ` : ''}
             </div>
           </div>
 
-          <!-- Category Filter Tabs -->
+          <!-- Category Filter Tabs (Lab Events, Conferences, Etc) -->
           <div class="flex flex-wrap items-center gap-2 mb-8">
             ${categories.map((cat) => `
-              <button type="button" onclick="setGalleryFilter('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+              <button type="button" onclick="setGalleryFilter('${cat}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
                 state.galleryFilter === cat
                   ? 'bg-ewha-green text-white shadow-xs'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-ewha-light hover:text-ewha-green'
               }">
                 ${cat}
               </button>
             `).join('')}
           </div>
 
-          <!-- Gallery Cards Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            ${items.map(({ item, originalIdx }) => `
-              <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between">
-                <div>
-                  <div onclick="openGalleryZoomModal(${originalIdx})" class="aspect-16/10 bg-slate-900 relative overflow-hidden cursor-zoom-in group">
+          <!-- Natural-Aspect Masonry Photo Grid -->
+          ${items.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center text-sm text-slate-500">
+              No photos in this category yet.
+            </div>
+          ` : `
+            <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5 space-y-5">
+              ${items.map(({ item, originalIdx }) => `
+                <div class="break-inside-avoid bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition group">
+                  <div onclick="openGalleryZoomModal(${originalIdx})" class="relative bg-slate-900 cursor-zoom-in overflow-hidden">
                     ${item.imageUrl
-                      ? `<img src="${escapeHtml(item.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300" />`
-                      : renderScientificIllustration(item.visualType || 'retreat', item.title)
+                      ? `<img src="${escapeHtml(item.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(item.title)}" class="w-full h-auto block group-hover:scale-102 transition-transform duration-300" />`
+                      : `<div class="aspect-4/3 w-full">${renderScientificIllustration(item.visualType || 'retreat', item.title)}</div>`
                     }
+                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-bold backdrop-blur-xs">
+                      ${escapeHtml(item.category)}
+                    </span>
                   </div>
-                  <div class="p-5">
-                    <div class="flex items-center justify-between gap-2 text-xs mb-2">
-                      <span class="px-2.5 py-0.5 rounded-md bg-ewha-light text-ewha-green font-bold">
-                        ${escapeHtml(item.category)}
-                      </span>
-                      <span class="text-slate-400 font-mono">${escapeHtml(item.date)}</span>
-                    </div>
-                    <h2 class="font-serif font-bold text-base text-slate-900 leading-snug break-all">
+
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-white">
+                    <span class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(item.title)}">
                       ${escapeHtml(item.title)}
-                    </h2>
-                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                      ${escapeHtml(item.caption)}
-                    </p>
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="openQuickDriveGalleryModal(${originalIdx})" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition">
+                        Link
+                      </button>
+                      ${state.isAdmin ? `
+                        <button type="button" onclick="openGalleryEditorModal(${originalIdx})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">
+                          Edit
+                        </button>
+                        <button type="button" onclick="deleteGalleryItem(${originalIdx})" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold">
+                          Del
+                        </button>
+                      ` : ''}
+                    </div>
                   </div>
                 </div>
-
-                <!-- Card Footer Actions -->
-                <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <button type="button" onclick="openQuickDriveGalleryModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
-                    <span>Link</span>
-                  </button>
-
-                  ${state.isAdmin ? `
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" onclick="openGalleryEditorModal(${originalIdx})" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold">Edit</button>
-                      <button type="button" onclick="deleteGalleryItem(${originalIdx})" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">Delete</button>
-                    </div>
-                  ` : `
-                    <button type="button" onclick="openGalleryZoomModal(${originalIdx})" class="text-slate-500 hover:text-ewha-green font-semibold">
-                      Zoom ↗
-                    </button>
-                  `}
-                </div>
-              </article>
-            `).join('')}
-          </div>
+              `).join('')}
+            </div>
+          `}
         </div>
       `;
     }
@@ -2653,24 +2628,24 @@
     function openGalleryZoomModal(idx) {
       const item = LAB_DATA.galleryItems[idx];
       if (!item) return;
+      const category = normalizeGalleryCategory(item.category);
       openModal(`
         <div class="space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">${escapeHtml(item.category)} · ${escapeHtml(item.date)}</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900 break-all">${escapeHtml(item.title)}</h3>
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2.5 py-0.5 rounded-md bg-ewha-light text-ewha-green text-xs font-bold shrink-0">${escapeHtml(category)}</span>
+              <h3 class="font-serif text-base sm:text-lg font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h3>
             </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold shrink-0">✕</button>
           </div>
-          <div class="rounded-xl overflow-hidden bg-slate-900 max-h-[65vh] flex items-center justify-center">
+          <div class="rounded-xl overflow-hidden bg-slate-900 flex items-center justify-center">
             ${item.imageUrl
-              ? `<img src="${escapeHtml(item.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(item.title)}" class="max-h-[65vh] w-auto object-contain" />`
+              ? `<img src="${escapeHtml(item.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(item.title)}" class="max-h-[75vh] w-auto max-w-full h-auto object-contain" />`
               : `<div class="w-full h-72">${renderScientificIllustration(item.visualType || 'retreat', item.title)}</div>`
             }
           </div>
-          <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(item.caption)}</p>
         </div>
-      `, 'max-w-3xl');
+      `, 'max-w-4xl');
     }
 
     function openQuickDriveGalleryModal(idx) {
@@ -2680,15 +2655,17 @@
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Google Drive Share Link</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900 break-all">${escapeHtml(item.title)}</h3>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Google Drive Photo Link</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">${escapeHtml(item.title)}</h3>
             </div>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
           </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            In Google Drive, right-click your photo → <strong>Share → Anyone with the link → Copy link</strong>, then paste it below:
-          </p>
-          <input id="quick-drive-url-input" type="text" value="${item.imageUrl && !item.imageUrl.startsWith('data:') ? escapeHtml(item.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+          <div class="space-y-3 text-xs">
+            <p class="text-slate-600 leading-relaxed">
+              Paste the Google Drive share link for this photo (make sure sharing is set to <strong>Anyone with the link</strong>):
+            </p>
+            <input id="quick-drive-url" type="text" value="${item.imageUrl && !item.imageUrl.startsWith('data:') ? escapeHtml(item.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
+          </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
             <button type="button" onclick="saveQuickDriveGallery(${idx})" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Connect Photo</button>
@@ -2698,11 +2675,14 @@
     }
 
     function saveQuickDriveGallery(idx) {
-      const item = LAB_DATA.galleryItems[idx];
-      if (!item) return;
-      const raw = document.getElementById('quick-drive-url-input')?.value || '';
-      item.imageUrl = normalizeImageUrl(raw);
-      persistLabData('Google Drive photo linked to ' + item.title);
+      const rawUrl = document.getElementById('quick-drive-url')?.value || '';
+      const normalized = normalizeImageUrl(rawUrl);
+      if (!normalized) {
+        showToast('Please paste a valid Google Drive share link.');
+        return;
+      }
+      LAB_DATA.galleryItems[idx].imageUrl = normalized;
+      persistLabData('Google Drive photo connected.');
       closeModal();
       renderCurrentPage();
     }
@@ -2717,7 +2697,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-blue-600">No API Key · 100% Free Google Drive</span>
               <h3 class="font-serif text-lg font-bold text-slate-900">Paste Multiple Google Drive Photo Links</h3>
             </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
           </div>
 
           <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1 leading-relaxed">
@@ -2731,7 +2711,7 @@
             <div>
               <label class="font-bold text-slate-700 block mb-1">Default Category for Imported Photos</label>
               <select id="batch-drive-category" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
-                ${['Microscopy', 'Conferences', 'Lab Events'].map((c) => `<option value="${c}" ${defaultCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+                ${['Lab Events', 'Conferences', 'Etc'].map((c) => `<option value="${c}" ${defaultCat === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
             </div>
             <div>
@@ -2754,7 +2734,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     function saveBatchDriveGallery() {
       const text = (document.getElementById('batch-drive-textarea')?.value || '').trim();
       if (!text) return;
-      const defaultCategory = document.getElementById('batch-drive-category')?.value || 'Lab Events';
+      const defaultCategory = normalizeGalleryCategory(document.getElementById('batch-drive-category')?.value || 'Lab Events');
       const titlePrefix = (document.getElementById('batch-drive-prefix')?.value || '').trim();
 
       const rawEntries = [];
@@ -2783,7 +2763,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
         if (parts.length >= 2) {
           title = parts[0];
           rawUrl = parts[1];
-          if (parts[2]) category = parts[2];
+          if (parts[2]) category = normalizeGalleryCategory(parts[2]);
         } else {
           rawUrl = parts[0];
           const num = addedCount + 1;
@@ -2807,7 +2787,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
             originalFilename: title,
             title,
-            caption: 'Laboratory of Molecular Oncology — Ewha Womans University College of Medicine.',
+            caption: '',
             visualType: 'retreat',
             imageUrl: imgUrl
           });
@@ -2823,193 +2803,13 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     // =========================================================================
     // 11. ADMIN LOGIN, CLOUD DB SETUP & INLINE CMS EDITORS
     // =========================================================================
-    function openAdminLoginModal() {
-      if (state.isAdmin) {
-        showToast('Admin CMS Mode is already active.');
-        return;
-      }
-      openModal(`
-        <div class="space-y-5">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Lab Content Management</span>
-              <h3 class="font-serif text-xl font-bold text-slate-900">Admin CMS Login</h3>
-            </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
-          </div>
-
-          <div class="p-4 rounded-xl bg-ewha-light/70 border border-ewha-emerald/25 space-y-3">
-            <div class="text-xs font-bold text-ewha-green uppercase tracking-wide">Quick Lab Admin Access</div>
-            <p class="text-xs text-slate-700 leading-relaxed">
-              Enable inline editing across HOME, PI, Researchers, PUBLICATION, and GALLERY pages. Paste Google Drive share links for unlimited high-resolution photos and paper PDFs.
-            </p>
-            <button type="button" onclick="activateAdminMode('Lab Admin')" class="w-full py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
-              Enter Admin CMS Mode
-            </button>
-          </div>
-
-          ${firebaseAuth ? `
-            <div class="pt-2 border-t border-slate-200 space-y-3 text-xs">
-              <div class="font-bold text-slate-800">Or Sign In with Firebase Admin Email</div>
-              <input id="fb-admin-email" type="email" placeholder="yahn@ewha.ac.kr" class="w-full p-2.5 rounded-xl border border-slate-300" />
-              <input id="fb-admin-pass" type="password" placeholder="Password" class="w-full p-2.5 rounded-xl border border-slate-300" />
-              <button type="button" onclick="handleFirebaseEmailLogin()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">
-                Sign In with Firebase Auth
-              </button>
-            </div>
-          ` : ''}
-        </div>
-      `, 'max-w-md');
-    }
-
-    function activateAdminMode(label) {
-      state.isAdmin = true;
-      const bar = document.getElementById('admin-status-bar');
-      if (bar) bar.classList.remove('hidden');
-      const footerLabel = document.getElementById('footer-admin-label');
-      if (footerLabel) footerLabel.textContent = 'Admin (Active)';
-      closeModal();
-      renderCurrentPage();
-      showToast('Admin CMS Mode enabled (' + label + ').');
-    }
-
-    function logoutAdmin() {
-      state.isAdmin = false;
-      const bar = document.getElementById('admin-status-bar');
-      if (bar) bar.classList.add('hidden');
-      const footerLabel = document.getElementById('footer-admin-label');
-      if (footerLabel) footerLabel.textContent = 'Admin';
-      if (firebaseAuth && firebaseAuth.currentUser) {
-        firebaseAuth.signOut().catch(() => {});
-      }
-      renderCurrentPage();
-      showToast('Exited Admin Mode.');
-    }
-
-    function handleFirebaseEmailLogin() {
-      const email = document.getElementById('fb-admin-email')?.value.trim();
-      const pass = document.getElementById('fb-admin-pass')?.value;
-      if (!email || !pass || !firebaseAuth) return;
-      firebaseAuth
-        .signInWithEmailAndPassword(email, pass)
-        .then(() => activateAdminMode(email))
-        .catch((err) => showToast('Auth error: ' + err.message));
-    }
-
-    function openFirebaseConfigModal() {
-      const existing = localStorage.getItem(FIREBASE_CFG_KEY) || '';
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Multi-Device Metadata Sync</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900">Firebase DB Setup</h3>
-            </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Because your photos and PDFs live on Google Drive, Firebase only stores lightweight text &amp; links (a few KB total — completely free forever). Paste your <code class="bg-slate-100 px-1 py-0.5 rounded">firebaseConfig</code> JSON below to sync changes across all devices.
-          </p>
-          <textarea id="fb-config-textarea" rows="7" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs">${escapeHtml(existing)}</textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <button type="button" onclick="clearFirebaseConfig()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Disconnect</button>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-              <button type="button" onclick="saveFirebaseConfigFromModal()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Connect &amp; Sync</button>
-            </div>
-          </div>
-        </div>
-      `, 'max-w-lg');
-    }
-
-    function saveFirebaseConfigFromModal() {
-      const raw = (document.getElementById('fb-config-textarea')?.value || '').trim();
-      if (!raw) return;
-      try {
-        const cleaned = raw.replace(/^const\s+firebaseConfig\s*=\s*/, '').replace(/;$/, '');
-        const parsed = JSON.parse(cleaned);
-        localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
-        initFirebaseConnection(parsed, false);
-        closeModal();
-      } catch (err) {
-        showToast('Please enter valid JSON (keys in double quotes).');
-      }
-    }
-
-    function clearFirebaseConfig() {
-      localStorage.removeItem(FIREBASE_CFG_KEY);
-      firebaseDb = null;
-      firebaseAuth = null;
-      const badge = document.getElementById('cloud-sync-badge');
-      if (badge) {
-        badge.textContent = 'DB: Local Browser Cache';
-        badge.className = 'px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700';
-      }
-      closeModal();
-      showToast('Firebase disconnected. Using local browser storage.');
-    }
-
-    function exportLabDataJson() {
-      const blob = new Blob([JSON.stringify(LAB_DATA, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'ewha_mol_oncology_backup_' + new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Exported JSON backup (save to your Google Drive for backup).');
-    }
-
-    function importLabDataJson(inputEl) {
-      const file = inputEl && inputEl.files && inputEl.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          LAB_DATA = Object.assign({}, DEFAULT_LAB_DATA, parsed);
-          persistLabData('Restored lab data from JSON backup.');
-          renderCurrentPage();
-        } catch (err) {
-          showToast('Invalid JSON backup file.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function confirmResetDefaults() {
-      openModal(`
-        <div class="space-y-4">
-          <h3 class="font-serif text-lg font-bold text-slate-900">Reset to Original Lab Data?</h3>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            This will restore all default publications (24 papers), PI profile, members, and gallery entries.
-          </p>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-            <button type="button" onclick="executeResetDefaults()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Confirm Reset</button>
-          </div>
-        </div>
-      `, 'max-w-md');
-    }
-
-    function executeResetDefaults() {
-      LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
-      persistLabData('Restored default lab data.');
-      closeModal();
-      renderHeaderLogo();
-      renderCurrentPage();
-    }
-
-    // Header Brand Logo Renderer & Custom Ewha Logo Uploader
     function renderHeaderLogo() {
-      const container = document.getElementById('header-brand-logo');
-      if (!container) return;
+      const box = document.getElementById('header-brand-logo');
+      if (!box) return;
       if (LAB_DATA.labLogoUrl) {
-        container.innerHTML = `<img src="${escapeHtml(LAB_DATA.labLogoUrl)}" onerror="handleDriveImgError(this)" alt="Ewha Womans University Logo" class="w-full h-full object-contain p-1" />`;
+        box.innerHTML = `<img src="${escapeHtml(LAB_DATA.labLogoUrl)}" onerror="handleDriveImgError(this)" alt="Lab Logo" class="w-full h-full object-contain p-1" />`;
       } else {
-        container.innerHTML = `
+        box.innerHTML = `
           <svg viewBox="0 0 64 64" class="w-9 h-9" aria-label="Ewha Womans University Emblem">
             <circle cx="32" cy="32" r="29" fill="#00462A" />
             <circle cx="32" cy="32" r="25.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.7" />
@@ -3027,38 +2827,190 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
       }
     }
 
-    let tempLabLogoUrl = '';
-    function openLogoEditorModal() {
-      tempLabLogoUrl = LAB_DATA.labLogoUrl || '';
+    function openAdminLoginModal() {
+      if (state.isAdmin) {
+        showToast('Admin CMS Mode is already active.');
+        return;
+      }
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Header Brand Identity</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900">Change University / Lab Logo</h3>
+              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Content Management System</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">Laboratory Admin Login</h3>
             </div>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
           </div>
-
-          <div class="space-y-3 text-xs">
-            <div class="p-3 rounded-xl bg-ewha-light/70 border border-ewha-emerald/25 text-slate-700 leading-relaxed">
-              Upload an official <strong>Ewha Womans University emblem (PNG/SVG/JPG)</strong> from your computer or paste a Google Drive share link. Leave blank to use the default Ewha Pear Blossom crest.
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Upload Logo File from Computer (PNG / SVG / JPG)</label>
-              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempLabLogoUrl = url; const u = document.getElementById('ed-lab-logo-url'); if (u) u.value = ''; showToast('Logo file ready to save.'); })" class="w-full text-xs" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Or Paste Image URL / Google Drive Share Link</label>
-              <input id="ed-lab-logo-url" type="text" value="${LAB_DATA.labLogoUrl && !LAB_DATA.labLogoUrl.startsWith('data:') ? escapeHtml(LAB_DATA.labLogoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
-            </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Activate Admin Mode to add, edit, or delete slides, PI profile details, researchers, publications (with Google Drive PDFs), and gallery photos.
+          </p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="activateAdminMode()" class="px-5 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs">
+              Enter Admin CMS Mode
+            </button>
           </div>
+        </div>
+      `, 'max-w-md');
+    }
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <button type="button" onclick="resetHeaderLogoToDefault()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Use Default Ewha Crest</button>
+    function activateAdminMode() {
+      state.isAdmin = true;
+      const bar = document.getElementById('admin-status-bar');
+      const label = document.getElementById('footer-admin-label');
+      if (bar) bar.classList.remove('hidden');
+      if (label) label.textContent = 'Admin (Active)';
+      closeModal();
+      renderCurrentPage();
+      showToast('Admin CMS Mode enabled.');
+    }
+
+    function logoutAdmin() {
+      state.isAdmin = false;
+      const bar = document.getElementById('admin-status-bar');
+      const label = document.getElementById('footer-admin-label');
+      if (bar) bar.classList.add('hidden');
+      if (label) label.textContent = 'Admin';
+      renderCurrentPage();
+      showToast('Exited Admin Mode.');
+    }
+
+    function openFirebaseConfigModal() {
+      const savedRaw = localStorage.getItem(FIREBASE_CFG_KEY) || '';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Real-Time Cloud Sync</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">Firebase Firestore DB Setup</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Paste your Firebase project's <code class="bg-slate-100 px-1 py-0.5 rounded">firebaseConfig</code> JSON object below so updates made in Admin Mode sync across all visitors and devices.
+          </p>
+          <textarea id="fb-config-textarea" rows="7" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs">${escapeHtml(savedRaw)}</textarea>
+          <div class="flex items-center justify-between gap-2 pt-2">
+            <button type="button" onclick="disconnectFirebaseConfig()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Disconnect</button>
             <div class="flex items-center gap-2">
               <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-              <button type="button" onclick="saveLogoEditor()" class="px-4 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold">Save Logo</button>
+              <button type="button" onclick="saveFirebaseConfigFromModal()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Connect &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveFirebaseConfigFromModal() {
+      const raw = (document.getElementById('fb-config-textarea')?.value || '').trim();
+      if (!raw) return;
+      try {
+        const cleaned = raw.replace(/^const\s+firebaseConfig\s*=\s*/, '').replace(/;$/, '');
+        const parsed = Function('"use strict";return (' + cleaned + ')')();
+        if (!parsed || !parsed.projectId) {
+          showToast('Missing projectId in Firebase config.');
+          return;
+        }
+        localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
+        if (initFirebaseConnection(parsed, false)) {
+          closeModal();
+        }
+      } catch (e) {
+        showToast('Could not parse Firebase config object.');
+      }
+    }
+
+    function disconnectFirebaseConfig() {
+      localStorage.removeItem(FIREBASE_CFG_KEY);
+      firebaseDb = null;
+      const badge = document.getElementById('cloud-sync-badge');
+      if (badge) {
+        badge.textContent = 'DB: Local Browser Cache';
+        badge.className = 'px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700';
+      }
+      closeModal();
+      showToast('Disconnected Firebase DB.');
+    }
+
+    function exportLabDataJson() {
+      const blob = new Blob([JSON.stringify(LAB_DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ewha-mol-oncology-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup file.');
+    }
+
+    function importLabDataJson(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          LAB_DATA = Object.assign({}, DEFAULT_LAB_DATA, imported);
+          persistLabData('Imported JSON backup successfully.');
+          renderHeaderLogo();
+          renderCurrentPage();
+        } catch (err) {
+          showToast('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetDefaults() {
+      openModal(`
+        <div class="space-y-4">
+          <h3 class="font-serif text-lg font-bold text-slate-900">Reset All Data to Default?</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            This will restore the original laboratory profile, 24 publications, researchers, and gallery items.
+          </p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="executeResetDefaults()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Reset Defaults</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function executeResetDefaults() {
+      LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
+      persistLabData('Restored default laboratory content.');
+      renderHeaderLogo();
+      closeModal();
+      renderCurrentPage();
+    }
+
+    // 11A. Lab Logo Editor
+    let tempLogoDataUrl = '';
+    function openLogoEditorModal() {
+      tempLogoDataUrl = LAB_DATA.labLogoUrl || '';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">Change Top-Left Emblem / Logo</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Google Drive or Direct Image URL</label>
+              <input id="ed-logo-url" type="text" value="${LAB_DATA.labLogoUrl && !LAB_DATA.labLogoUrl.startsWith('data:') ? escapeHtml(LAB_DATA.labLogoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Or Upload Logo File from Computer</label>
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempLogoDataUrl = url; const u = document.getElementById('ed-logo-url'); if (u) u.value = ''; showToast('Logo image ready.'); })" class="w-full text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-between gap-2 pt-2">
+            <button type="button" onclick="tempLogoDataUrl=''; LAB_DATA.labLogoUrl=''; persistLabData('Restored default Ewha emblem'); renderHeaderLogo(); closeModal();" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold">Use Default Ewha Emblem</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+              <button type="button" onclick="saveLogoEditor()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Logo</button>
             </div>
           </div>
         </div>
@@ -3066,22 +3018,14 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     }
 
     function saveLogoEditor() {
-      const urlInput = normalizeImageUrl(document.getElementById('ed-lab-logo-url')?.value || '');
-      LAB_DATA.labLogoUrl = urlInput || tempLabLogoUrl;
-      persistLabData('Header logo updated!');
+      const urlInput = normalizeImageUrl(document.getElementById('ed-logo-url')?.value || '');
+      LAB_DATA.labLogoUrl = urlInput || tempLogoDataUrl;
+      persistLabData('Header logo updated.');
       renderHeaderLogo();
       closeModal();
     }
 
-    function resetHeaderLogoToDefault() {
-      LAB_DATA.labLogoUrl = '';
-      tempLabLogoUrl = '';
-      persistLabData('Restored default Ewha emblem.');
-      renderHeaderLogo();
-      closeModal();
-    }
-
-    // 11A. HOME Slide Zoom & Editor
+    // 11B. Hero Slide Zoom & Editor
     function openSlideZoomModal(idx) {
       const slide = LAB_DATA.heroSlides[idx];
       if (!slide) return;
@@ -3089,18 +3033,18 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">${escapeHtml(slide.title)}</span>
+              <span class="text-xs font-bold uppercase text-ewha-emerald">${escapeHtml(slide.title)}</span>
               <h3 class="font-serif text-lg font-bold text-slate-900">${escapeHtml(slide.subtitle)}</h3>
             </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
           </div>
-          <div class="rounded-xl overflow-hidden bg-slate-900 max-h-[60vh] flex items-center justify-center">
+          <div class="rounded-xl overflow-hidden bg-slate-900">
             ${slide.imageUrl
-              ? `<img src="${escapeHtml(slide.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(slide.title)}" class="max-h-[60vh] w-auto object-contain" />`
-              : `<div class="w-full h-72">${renderScientificIllustration(slide.visualType, slide.title)}</div>`
+              ? `<img src="${escapeHtml(slide.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(slide.title)}" class="w-full max-h-[68vh] object-contain mx-auto" />`
+              : `<div class="aspect-16/10">${renderScientificIllustration(slide.visualType, slide.title)}</div>`
             }
           </div>
-          <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(slide.caption)}</p>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(slide.caption)}</p>
         </div>
       `, 'max-w-3xl');
     }
@@ -3108,37 +3052,37 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     let tempSlideImageUrl = '';
     function openSlideEditorModal(idx) {
       const isNew = idx < 0;
-      const item = isNew
+      const s = isNew
         ? { title: '', subtitle: '', caption: '', visualType: 'coculture3d', imageUrl: '' }
         : LAB_DATA.heroSlides[idx];
-      tempSlideImageUrl = item.imageUrl || '';
+      tempSlideImageUrl = s.imageUrl || '';
 
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Showcase Slide' : 'Edit Showcase Slide'}</h3>
+            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Home Slide' : 'Edit Home Slide'}</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
           </div>
           <div class="space-y-3 text-xs">
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Slide Label / Figure Name</label>
-              <input id="ed-slide-title" type="text" value="${escapeHtml(item.title)}" placeholder="e.g., co-culture-3" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              <label class="font-bold text-slate-700 block mb-1">Label / Filename</label>
+              <input id="ed-slide-title" type="text" value="${escapeHtml(s.title)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Headline</label>
-              <input id="ed-slide-subtitle" type="text" value="${escapeHtml(item.subtitle)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              <label class="font-bold text-slate-700 block mb-1">Subtitle</label>
+              <input id="ed-slide-sub" type="text" value="${escapeHtml(s.subtitle)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
               <label class="font-bold text-slate-700 block mb-1">Caption</label>
-              <textarea id="ed-slide-caption" rows="3" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(item.caption)}</textarea>
+              <textarea id="ed-slide-cap" rows="3" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(s.caption)}</textarea>
             </div>
-            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
-              <label class="font-bold text-blue-900 block">Google Drive Photo Share Link (Recommended · Unlimited Storage)</label>
-              <input id="ed-slide-url" type="text" value="${item.imageUrl && !item.imageUrl.startsWith('data:') ? escapeHtml(item.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
+            <div>
+              <label class="font-bold text-blue-800 block mb-1">Google Drive Photo Share Link</label>
+              <input id="ed-slide-url" type="text" value="${s.imageUrl && !s.imageUrl.startsWith('data:') ? escapeHtml(s.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
               <label class="font-bold text-slate-500 block mb-1">Or Upload Photo from Computer</label>
-              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempSlideImageUrl = url; const u = document.getElementById('ed-slide-url'); if (u) u.value = ''; showToast('Image ready to save.'); })" class="w-full text-xs" />
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempSlideImageUrl = url; const u = document.getElementById('ed-slide-url'); if (u) u.value = ''; showToast('Slide image ready.'); })" class="w-full text-xs" />
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
@@ -3150,26 +3094,22 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     }
 
     function saveSlideEditor(idx) {
-      const title = document.getElementById('ed-slide-title')?.value.trim() || 'Lab Figure';
-      const subtitle = document.getElementById('ed-slide-subtitle')?.value.trim() || '';
-      const caption = document.getElementById('ed-slide-caption')?.value.trim() || '';
       const urlInput = normalizeImageUrl(document.getElementById('ed-slide-url')?.value || '');
-      const finalImageUrl = urlInput || tempSlideImageUrl;
-
+      const entry = {
+        id: idx < 0 ? 'slide-' + Date.now() : LAB_DATA.heroSlides[idx].id,
+        title: document.getElementById('ed-slide-title')?.value.trim() || 'Slide',
+        subtitle: document.getElementById('ed-slide-sub')?.value.trim() || '',
+        caption: document.getElementById('ed-slide-cap')?.value.trim() || '',
+        visualType: idx < 0 ? 'coculture3d' : LAB_DATA.heroSlides[idx].visualType,
+        imageUrl: urlInput || tempSlideImageUrl
+      };
       if (idx < 0) {
-        LAB_DATA.heroSlides.push({
-          id: 'slide-' + Date.now(),
-          title,
-          subtitle,
-          caption,
-          visualType: 'coculture3d',
-          imageUrl: finalImageUrl
-        });
+        LAB_DATA.heroSlides.push(entry);
         state.slideIndex = LAB_DATA.heroSlides.length - 1;
       } else {
-        Object.assign(LAB_DATA.heroSlides[idx], { title, subtitle, caption, imageUrl: finalImageUrl });
+        LAB_DATA.heroSlides[idx] = entry;
       }
-      persistLabData('Slide saved');
+      persistLabData('Slide saved.');
       closeModal();
       renderCurrentPage();
     }
@@ -3177,12 +3117,12 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     function deleteHeroSlide(idx) {
       if (LAB_DATA.heroSlides.length <= 1) return;
       LAB_DATA.heroSlides.splice(idx, 1);
-      state.slideIndex = 0;
-      persistLabData('Slide removed');
+      state.slideIndex = Math.max(0, state.slideIndex - 1);
+      persistLabData('Slide deleted.');
       renderCurrentPage();
     }
 
-    // 11B. Research Area Editor
+    // 11C. Research Topic Editor
     function openResearchAreaEditor(idx) {
       const area = LAB_DATA.researchAreas[idx];
       if (!area) return;
@@ -3194,11 +3134,11 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
           </div>
           <div class="space-y-3 text-xs">
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Badge Label</label>
+              <label class="font-bold text-slate-700 block mb-1">Badge</label>
               <input id="ed-res-badge" type="text" value="${escapeHtml(area.badge)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Topic Title</label>
+              <label class="font-bold text-slate-700 block mb-1">Title</label>
               <input id="ed-res-title" type="text" value="${escapeHtml(area.title)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
@@ -3215,17 +3155,15 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     }
 
     function saveResearchAreaEditor(idx) {
-      const area = LAB_DATA.researchAreas[idx];
-      if (!area) return;
-      area.badge = document.getElementById('ed-res-badge')?.value.trim() || area.badge;
-      area.title = document.getElementById('ed-res-title')?.value.trim() || area.title;
-      area.description = document.getElementById('ed-res-desc')?.value.trim() || area.description;
-      persistLabData('Research topic updated');
+      LAB_DATA.researchAreas[idx].badge = document.getElementById('ed-res-badge')?.value.trim() || '';
+      LAB_DATA.researchAreas[idx].title = document.getElementById('ed-res-title')?.value.trim() || '';
+      LAB_DATA.researchAreas[idx].description = document.getElementById('ed-res-desc')?.value.trim() || '';
+      persistLabData('Research topic updated.');
       closeModal();
       renderCurrentPage();
     }
 
-    // 11C. PI Profile Editor
+    // 11D. PI Editor
     let tempPiPhotoUrl = '';
     function openPiEditorModal() {
       const pi = LAB_DATA.pi;
@@ -3239,22 +3177,22 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
           <div class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="font-bold text-slate-700 block mb-1">Name &amp; Degree</label>
+                <label class="font-bold text-slate-700 block mb-1">Name</label>
                 <input id="ed-pi-name" type="text" value="${escapeHtml(pi.name)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
               <div>
-                <label class="font-bold text-slate-700 block mb-1">Academic Title</label>
+                <label class="font-bold text-slate-700 block mb-1">Position</label>
                 <input id="ed-pi-title" type="text" value="${escapeHtml(pi.title)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Office Address</label>
-              <input id="ed-pi-address" type="text" value="${escapeHtml(pi.address)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              <label class="font-bold text-slate-700 block mb-1">Address</label>
+              <input id="ed-pi-addr" type="text" value="${escapeHtml(pi.address)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="font-bold text-slate-700 block mb-1">E-mail</label>
-                <input id="ed-pi-email" type="email" value="${escapeHtml(pi.email)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+                <label class="font-bold text-slate-700 block mb-1">Email</label>
+                <input id="ed-pi-email" type="text" value="${escapeHtml(pi.email)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
               <div>
                 <label class="font-bold text-slate-700 block mb-1">Office Phone</label>
@@ -3266,16 +3204,16 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
               </div>
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Research Interests (Comma-separated)</label>
+              <label class="font-bold text-slate-700 block mb-1">Research Interests (comma-separated)</label>
               <input id="ed-pi-interests" type="text" value="${escapeHtml((pi.researchInterests || []).join(', '))}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
-            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
-              <label class="font-bold text-blue-900 block">Google Drive Portrait Share Link</label>
-              <input id="ed-pi-url" type="text" value="${pi.photoUrl && !pi.photoUrl.startsWith('data:') ? escapeHtml(pi.photoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
+            <div>
+              <label class="font-bold text-blue-800 block mb-1">Google Drive Portrait Share Link</label>
+              <input id="ed-pi-url" type="text" value="${pi.photoUrl && !pi.photoUrl.startsWith('data:') ? escapeHtml(pi.photoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-500 block mb-1">Or Upload Portrait Photo from Computer</label>
-              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempPiPhotoUrl = url; const u = document.getElementById('ed-pi-url'); if (u) u.value = ''; showToast('PI photo ready.'); })" class="w-full text-xs" />
+              <label class="font-bold text-slate-500 block mb-1">Or Upload Portrait from Computer</label>
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempPiPhotoUrl = url; const u = document.getElementById('ed-pi-url'); if (u) u.value = ''; showToast('Portrait ready.'); })" class="w-full text-xs" />
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
@@ -3287,23 +3225,24 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     }
 
     function savePiEditor() {
-      const pi = LAB_DATA.pi;
-      pi.name = document.getElementById('ed-pi-name')?.value.trim() || pi.name;
-      pi.title = document.getElementById('ed-pi-title')?.value.trim() || pi.title;
-      pi.address = document.getElementById('ed-pi-address')?.value.trim() || pi.address;
-      pi.email = document.getElementById('ed-pi-email')?.value.trim() || pi.email;
-      pi.phoneOffice = document.getElementById('ed-pi-office')?.value.trim() || pi.phoneOffice;
-      pi.phoneLab = document.getElementById('ed-pi-lab')?.value.trim() || pi.phoneLab;
-      const rawInterests = document.getElementById('ed-pi-interests')?.value || '';
-      pi.researchInterests = rawInterests.split(',').map((s) => s.trim()).filter(Boolean);
       const urlInput = normalizeImageUrl(document.getElementById('ed-pi-url')?.value || '');
-      pi.photoUrl = urlInput || tempPiPhotoUrl;
-      persistLabData('PI profile updated');
+      LAB_DATA.pi.name = document.getElementById('ed-pi-name')?.value.trim() || LAB_DATA.pi.name;
+      LAB_DATA.pi.title = document.getElementById('ed-pi-title')?.value.trim() || LAB_DATA.pi.title;
+      LAB_DATA.pi.address = document.getElementById('ed-pi-addr')?.value.trim() || LAB_DATA.pi.address;
+      LAB_DATA.pi.email = document.getElementById('ed-pi-email')?.value.trim() || LAB_DATA.pi.email;
+      LAB_DATA.pi.phoneOffice = document.getElementById('ed-pi-office')?.value.trim() || LAB_DATA.pi.phoneOffice;
+      LAB_DATA.pi.phoneLab = document.getElementById('ed-pi-lab')?.value.trim() || LAB_DATA.pi.phoneLab;
+      LAB_DATA.pi.researchInterests = (document.getElementById('ed-pi-interests')?.value || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      LAB_DATA.pi.photoUrl = urlInput || tempPiPhotoUrl;
+      persistLabData('PI profile updated.');
       closeModal();
       renderCurrentPage();
     }
 
-    // 11D. Researchers & Alumni Editors
+    // 11E. Researchers & Alumni Editors
     let tempMemberPhotoUrl = '';
     function openMemberEditorModal(idx) {
       const isNew = idx < 0;
@@ -3325,30 +3264,30 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
                 <input id="ed-mem-name" type="text" value="${escapeHtml(m.name)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
               <div>
-                <label class="font-bold text-slate-700 block mb-1">Position / Program</label>
+                <label class="font-bold text-slate-700 block mb-1">Role / Program</label>
                 <input id="ed-mem-role" type="text" value="${escapeHtml(m.role)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Department or E-mail</label>
+              <label class="font-bold text-slate-700 block mb-1">Department / Email</label>
               <input id="ed-mem-email" type="text" value="${escapeHtml(m.email)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
               <label class="font-bold text-slate-700 block mb-1">Research Focus</label>
               <textarea id="ed-mem-focus" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(m.focus)}</textarea>
             </div>
-            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
-              <label class="font-bold text-blue-900 block">Google Drive Photo Share Link</label>
-              <input id="ed-mem-url" type="text" value="${m.photoUrl && !m.photoUrl.startsWith('data:') ? escapeHtml(m.photoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
+            <div>
+              <label class="font-bold text-blue-800 block mb-1">Google Drive Photo Share Link</label>
+              <input id="ed-mem-url" type="text" value="${m.photoUrl && !m.photoUrl.startsWith('data:') ? escapeHtml(m.photoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
               <label class="font-bold text-slate-500 block mb-1">Or Upload Photo from Computer</label>
-              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempMemberPhotoUrl = url; const u = document.getElementById('ed-mem-url'); if (u) u.value = ''; showToast('Member photo ready.'); })" class="w-full text-xs" />
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempMemberPhotoUrl = url; const u = document.getElementById('ed-mem-url'); if (u) u.value = ''; showToast('Photo ready.'); })" class="w-full text-xs" />
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-            <button type="button" onclick="saveMemberEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Member</button>
+            <button type="button" onclick="saveMemberEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Researcher</button>
           </div>
         </div>
       `, 'max-w-lg');
@@ -3358,8 +3297,8 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
       const urlInput = normalizeImageUrl(document.getElementById('ed-mem-url')?.value || '');
       const entry = {
         id: idx < 0 ? 'mem-' + Date.now() : LAB_DATA.currentMembers[idx].id,
-        name: document.getElementById('ed-mem-name')?.value.trim() || 'New Member',
-        role: document.getElementById('ed-mem-role')?.value.trim() || 'Researcher',
+        name: document.getElementById('ed-mem-name')?.value.trim() || 'Researcher',
+        role: document.getElementById('ed-mem-role')?.value.trim() || 'Graduate Student',
         email: document.getElementById('ed-mem-email')?.value.trim() || '',
         focus: document.getElementById('ed-mem-focus')?.value.trim() || '',
         photoUrl: urlInput || tempMemberPhotoUrl
@@ -3369,14 +3308,14 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
       } else {
         LAB_DATA.currentMembers[idx] = entry;
       }
-      persistLabData('Member saved');
+      persistLabData('Researcher saved.');
       closeModal();
       renderCurrentPage();
     }
 
     function deleteCurrentMember(idx) {
       LAB_DATA.currentMembers.splice(idx, 1);
-      persistLabData('Member removed');
+      persistLabData('Researcher removed.');
       renderCurrentPage();
     }
 
@@ -3398,11 +3337,11 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
               <input id="ed-alum-name" type="text" value="${escapeHtml(a.name)}" placeholder="e.g., Sieun Lee, PhD" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Degree Category</label>
-              <input id="ed-alum-degree" type="text" value="${escapeHtml(a.degree)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              <label class="font-bold text-slate-700 block mb-1">Category</label>
+              <input id="ed-alum-deg" type="text" value="${escapeHtml(a.degree)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Current Affiliation / Notes</label>
+              <label class="font-bold text-slate-700 block mb-1">Affiliation / Notes</label>
               <input id="ed-alum-aff" type="text" value="${escapeHtml(a.affiliation)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
           </div>
@@ -3417,8 +3356,8 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     function saveAlumniEditor(idx) {
       const entry = {
         id: idx < 0 ? 'alum-' + Date.now() : LAB_DATA.alumniMembers[idx].id,
-        name: document.getElementById('ed-alum-name')?.value.trim() || 'Alumni Member',
-        degree: document.getElementById('ed-alum-degree')?.value.trim() || 'Alumni',
+        name: document.getElementById('ed-alum-name')?.value.trim() || 'Alumni',
+        degree: document.getElementById('ed-alum-deg')?.value.trim() || 'Alumni',
         affiliation: document.getElementById('ed-alum-aff')?.value.trim() || ''
       };
       if (idx < 0) {
@@ -3426,18 +3365,18 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
       } else {
         LAB_DATA.alumniMembers[idx] = entry;
       }
-      persistLabData('Alumni saved');
+      persistLabData('Alumni saved.');
       closeModal();
       renderCurrentPage();
     }
 
     function deleteAlumniMember(idx) {
       LAB_DATA.alumniMembers.splice(idx, 1);
-      persistLabData('Alumni removed');
+      persistLabData('Alumni removed.');
       renderCurrentPage();
     }
 
-    // 11E. Publication Editor
+    // 11F. Publication & Bulk Import Editors
     function openPublicationEditorModal(idx) {
       const isNew = idx < 0;
       const p = isNew
@@ -3446,7 +3385,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             topic: 'EMT & Metastasis',
             highlight: false,
             title: '',
-            authors: 'Young-Ho Ahn*',
+            authors: '',
             journal: '',
             citation: '',
             doi: '',
@@ -3459,7 +3398,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add New Publication' : 'Edit Publication & PDF Link'}</h3>
+            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Publication' : 'Edit Publication & Google Drive PDF'}</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
           </div>
           <div class="space-y-3 text-xs">
@@ -3469,20 +3408,20 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
                 <input id="ed-pub-year" type="number" value="${p.year}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
               <div>
-                <label class="font-bold text-slate-700 block mb-1">Research Topic</label>
+                <label class="font-bold text-slate-700 block mb-1">Topic</label>
                 <select id="ed-pub-topic" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
                   ${['EMT & Metastasis', 'ncRNA Networks', 'TME & CAFs', 'Therapeutics'].map((t) => `<option value="${t}" ${p.topic === t ? 'selected' : ''}>${t}</option>`).join('')}
                 </select>
               </div>
               <div class="flex items-end pb-2">
-                <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-slate-700">
-                  <input id="ed-pub-highlight" type="checkbox" ${p.highlight ? 'checked' : ''} class="rounded text-ewha-green" />
+                <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                  <input id="ed-pub-hl" type="checkbox" ${p.highlight ? 'checked' : ''} class="rounded" />
                   <span>Feature on HOME</span>
                 </label>
               </div>
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Article Title</label>
+              <label class="font-bold text-slate-700 block mb-1">Paper Title</label>
               <input id="ed-pub-title" type="text" value="${escapeHtml(p.title)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
@@ -3491,31 +3430,31 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="font-bold text-slate-700 block mb-1">Journal Name</label>
+                <label class="font-bold text-slate-700 block mb-1">Journal</label>
                 <input id="ed-pub-journal" type="text" value="${escapeHtml(p.journal)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
               <div>
-                <label class="font-bold text-slate-700 block mb-1">Volume / Issue / Pages</label>
-                <input id="ed-pub-citation" type="text" value="${escapeHtml(p.citation)}" placeholder="2026; 30(1): 547-557" class="w-full p-2.5 rounded-xl border border-slate-300" />
+                <label class="font-bold text-slate-700 block mb-1">Volume / Pages</label>
+                <input id="ed-pub-cit" type="text" value="${escapeHtml(p.citation)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="font-bold text-slate-700 block mb-1">DOI (Optional)</label>
-                <input id="ed-pub-doi" type="text" value="${escapeHtml(p.doi || '')}" placeholder="10.1172/JCI180570" class="w-full p-2.5 rounded-xl border border-slate-300" />
+                <label class="font-bold text-slate-700 block mb-1">DOI</label>
+                <input id="ed-pub-doi" type="text" value="${escapeHtml(p.doi)}" placeholder="10.1172/JCI..." class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
               <div>
-                <label class="font-bold text-slate-700 block mb-1">PubMed ID (Optional)</label>
-                <input id="ed-pub-pmid" type="text" value="${escapeHtml(p.pmid || '')}" placeholder="40454471" class="w-full p-2.5 rounded-xl border border-slate-300" />
+                <label class="font-bold text-slate-700 block mb-1">PMID</label>
+                <input id="ed-pub-pmid" type="text" value="${escapeHtml(p.pmid)}" placeholder="40454471" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
             </div>
-            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
-              <label class="font-bold text-blue-900 block">Google Drive Paper PDF Share Link (Unlimited Storage)</label>
+            <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-1">
+              <label class="font-bold text-blue-900 block">Google Drive Paper PDF Share Link</label>
               <input id="ed-pub-pdf" type="text" value="${escapeHtml(p.pdfUrl || '')}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
             </div>
             <div>
-              <label class="font-bold text-slate-700 block mb-1">Abstract Summary (Optional)</label>
-              <textarea id="ed-pub-abstract" rows="3" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(p.abstract || '')}</textarea>
+              <label class="font-bold text-slate-700 block mb-1">Abstract (Optional)</label>
+              <textarea id="ed-pub-abs" rows="3" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(p.abstract || '')}</textarea>
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
@@ -3523,7 +3462,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             <button type="button" onclick="savePublicationEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Publication</button>
           </div>
         </div>
-      `, 'max-w-2xl');
+      `, 'max-w-xl');
     }
 
     function savePublicationEditor(idx) {
@@ -3531,29 +3470,29 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
         id: idx < 0 ? 'pub-' + Date.now() : LAB_DATA.publications[idx].id,
         year: Number(document.getElementById('ed-pub-year')?.value) || new Date().getFullYear(),
         topic: document.getElementById('ed-pub-topic')?.value || 'EMT & Metastasis',
-        highlight: !!document.getElementById('ed-pub-highlight')?.checked,
-        title: document.getElementById('ed-pub-title')?.value.trim() || 'Untitled Paper',
+        highlight: !!document.getElementById('ed-pub-hl')?.checked,
+        title: document.getElementById('ed-pub-title')?.value.trim() || 'Untitled Publication',
         authors: document.getElementById('ed-pub-authors')?.value.trim() || '',
         journal: document.getElementById('ed-pub-journal')?.value.trim() || '',
-        citation: document.getElementById('ed-pub-citation')?.value.trim() || '',
+        citation: document.getElementById('ed-pub-cit')?.value.trim() || '',
         doi: document.getElementById('ed-pub-doi')?.value.trim() || '',
         pmid: document.getElementById('ed-pub-pmid')?.value.trim() || '',
         pdfUrl: normalizePdfUrl(document.getElementById('ed-pub-pdf')?.value || ''),
-        abstract: document.getElementById('ed-pub-abstract')?.value.trim() || ''
+        abstract: document.getElementById('ed-pub-abs')?.value.trim() || ''
       };
       if (idx < 0) {
         LAB_DATA.publications.unshift(entry);
       } else {
         LAB_DATA.publications[idx] = entry;
       }
-      persistLabData('Publication saved');
+      persistLabData('Publication saved.');
       closeModal();
       renderCurrentPage();
     }
 
     function deletePublication(idx) {
       LAB_DATA.publications.splice(idx, 1);
-      persistLabData('Publication deleted');
+      persistLabData('Publication removed.');
       renderCurrentPage();
     }
 
@@ -3564,50 +3503,49 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             <h3 class="font-serif text-lg font-bold text-slate-900">Bulk Import Publications</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
           </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Paste one publication per line formatted as:<br />
-            <code class="bg-slate-100 px-1.5 py-0.5 rounded">Year | Title | Authors | Journal | Citation | DOI | Google Drive PDF Link</code>
+          <p class="text-xs text-slate-600">
+            Paste one publication per line using: <code class="bg-slate-100 px-1 py-0.5 rounded">Year | Title | Authors | Journal | Citation | DOI</code>
           </p>
-          <textarea id="bulk-pub-textarea" rows="7" placeholder="2026 | New Lung Cancer Study | Inyoung Cheon, Young-Ho Ahn* | Cancer Research | 2026; 86(1): 1-12 | 10.1158/... | https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
-          <div class="flex justify-end gap-2">
+          <textarea id="bulk-pub-textarea" rows="6" placeholder="2026 | Paper Title | Authors | Journal Name | 2026; 10(1): 1-10 | 10.1000/xyz" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
+          <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-            <button type="button" onclick="saveBulkPubImport()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Import Papers</button>
+            <button type="button" onclick="saveBulkPubImport()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Import Publications</button>
           </div>
         </div>
-      `, 'max-w-2xl');
+      `, 'max-w-xl');
     }
 
     function saveBulkPubImport() {
-      const raw = (document.getElementById('bulk-pub-textarea')?.value || '').trim();
-      if (!raw) return;
-      const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
-      let added = 0;
+      const text = (document.getElementById('bulk-pub-textarea')?.value || '').trim();
+      if (!text) return;
+      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+      let count = 0;
       lines.forEach((line, i) => {
         const parts = line.split('|').map((s) => s.trim());
         if (parts.length >= 2) {
           LAB_DATA.publications.unshift({
             id: 'pub-' + Date.now() + '-' + i,
             year: Number(parts[0]) || new Date().getFullYear(),
-            topic: 'EMT & Metastasis',
-            highlight: false,
-            title: parts[1] || 'Untitled Paper',
-            authors: parts[2] || 'Young-Ho Ahn*',
+            title: parts[1] || '',
+            authors: parts[2] || '',
             journal: parts[3] || '',
             citation: parts[4] || '',
             doi: parts[5] || '',
             pmid: '',
-            pdfUrl: normalizePdfUrl(parts[6] || ''),
+            pdfUrl: '',
+            topic: 'EMT & Metastasis',
+            highlight: false,
             abstract: ''
           });
-          added++;
+          count++;
         }
       });
-      persistLabData('Imported ' + added + ' publication(s).');
+      persistLabData(`Imported ${count} publication(s).`);
       closeModal();
       renderCurrentPage();
     }
 
-    // 11F. Gallery Full Editor (Google Drive Share Link First + Optional Local Upload)
+    // 11G. Gallery Full Editor (Simple Category + Photo Link/Upload, No Description)
     let tempGalleryImageUrl = '';
     function openGalleryEditorModal(idx) {
       const isNew = idx < 0;
@@ -3621,12 +3559,13 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             imageUrl: ''
           }
         : LAB_DATA.galleryItems[idx];
+      const currentCat = normalizeGalleryCategory(g.category);
       tempGalleryImageUrl = g.imageUrl || '';
 
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Gallery Photo (Google Drive)' : 'Edit Gallery Entry'}</h3>
+            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Gallery Photo' : 'Edit Gallery Photo'}</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
           </div>
           <div class="space-y-3 text-xs">
@@ -3634,35 +3573,26 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
               <div>
                 <label class="font-bold text-slate-700 block mb-1">Category</label>
                 <select id="ed-gal-cat" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
-                  ${['Microscopy', 'Conferences', 'Lab Events'].map((c) => `<option value="${c}" ${g.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  ${['Lab Events', 'Conferences', 'Etc'].map((c) => `<option value="${c}" ${currentCat === c ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
               </div>
               <div>
-                <label class="font-bold text-slate-700 block mb-1">Date</label>
-                <input id="ed-gal-date" type="text" value="${escapeHtml(g.date)}" placeholder="2026.05.16" class="w-full p-2.5 rounded-xl border border-slate-300" />
+                <label class="font-bold text-slate-700 block mb-1">Photo Title / Label</label>
+                <input id="ed-gal-title" type="text" value="${escapeHtml(g.title)}" placeholder="e.g., FRRF.jpg" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
             </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Photo Title / Filename</label>
-              <input id="ed-gal-title" type="text" value="${escapeHtml(g.title)}" placeholder="e.g., FRRF.jpg" class="w-full p-2.5 rounded-xl border border-slate-300" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Description / Caption</label>
-              <textarea id="ed-gal-caption" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(g.caption)}</textarea>
-            </div>
             <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-1.5">
-              <label class="font-bold text-blue-900 block">Google Drive Photo Share Link (Unlimited Storage)</label>
+              <label class="font-bold text-blue-900 block">Google Drive Photo Share Link</label>
               <input id="ed-gal-url" type="text" value="${g.imageUrl && !g.imageUrl.startsWith('data:') ? escapeHtml(g.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
-              <p class="text-[11px] text-blue-800">Paste a Google Drive share link, or use "Import from Google Drive" on the Gallery page to select multiple photos at once.</p>
             </div>
             <div>
-              <label class="font-bold text-slate-500 block mb-1">Or Save Compressed Copy in Browser/Firebase</label>
+              <label class="font-bold text-slate-500 block mb-1">Or Upload Photo from Computer</label>
               <input type="file" accept="image/*" onchange="processImageFileInput(this, (url, fname) => { tempGalleryImageUrl = url; const u = document.getElementById('ed-gal-url'); if (u) u.value = ''; const t = document.getElementById('ed-gal-title'); if (t && !t.value) t.value = fname; showToast('Photo ready to save.'); })" class="w-full text-xs" />
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-            <button type="button" onclick="saveGalleryEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Gallery Post</button>
+            <button type="button" onclick="saveGalleryEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Photo</button>
           </div>
         </div>
       `, 'max-w-lg');
@@ -3672,11 +3602,11 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
       const urlInput = normalizeImageUrl(document.getElementById('ed-gal-url')?.value || '');
       const entry = {
         id: idx < 0 ? 'gal-' + Date.now() : LAB_DATA.galleryItems[idx].id,
-        category: document.getElementById('ed-gal-cat')?.value || 'Lab Events',
-        date: document.getElementById('ed-gal-date')?.value.trim() || '2026',
+        category: normalizeGalleryCategory(document.getElementById('ed-gal-cat')?.value || 'Lab Events'),
+        date: idx < 0 ? new Date().toISOString().slice(0, 10).replace(/-/g, '.') : (LAB_DATA.galleryItems[idx].date || ''),
         originalFilename: document.getElementById('ed-gal-title')?.value.trim() || 'Lab Photo',
         title: document.getElementById('ed-gal-title')?.value.trim() || 'Lab Photo',
-        caption: document.getElementById('ed-gal-caption')?.value.trim() || '',
+        caption: '',
         visualType: idx < 0 ? 'retreat' : LAB_DATA.galleryItems[idx].visualType || 'retreat',
         imageUrl: urlInput || tempGalleryImageUrl
       };
@@ -3685,7 +3615,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
       } else {
         LAB_DATA.galleryItems[idx] = entry;
       }
-      persistLabData('Gallery post saved');
+      persistLabData('Gallery photo saved');
       closeModal();
       renderCurrentPage();
     }
@@ -3699,9 +3629,8 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     // =========================================================================
     // 12. INITIALIZE APP ON DOM LOAD
     // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', () => {
       loadInitialData();
-      renderHeaderLogo();
       updateNavButtons();
       renderCurrentPage();
     });
