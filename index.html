@@ -942,6 +942,7 @@
     let LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
     let firebaseDb = null;
     let firebaseAuth = null;
+    let heroAutoSlideTimer = null;
 
     let gdriveConfig = { clientId: '', folderId: '' };
     let gdriveAccessToken = '';
@@ -1864,6 +1865,12 @@
       const container = document.getElementById('app-content');
       if (!container) return;
 
+      // Clear any previous automatic slide timer when switching pages or re-rendering
+      if (heroAutoSlideTimer) {
+        clearInterval(heroAutoSlideTimer);
+        heroAutoSlideTimer = null;
+      }
+
       switch (state.activePage) {
         case 'PI':
           container.innerHTML = renderPiPage();
@@ -1881,6 +1888,7 @@
         default:
           container.innerHTML = renderHomePage();
           bindHeroSwipeEvents();
+          startHeroAutoSlide();
           break;
       }
     }
@@ -1902,17 +1910,10 @@
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 <!-- Left: Lab Introduction -->
                 <div class="lg:col-span-6 space-y-5">
-                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ewha-light border border-ewha-emerald/25 text-ewha-green text-xs font-bold tracking-wide uppercase">
-                    <span class="w-2 h-2 rounded-full bg-ewha-emerald"></span>
-                    Ewha Womans University College of Medicine
-                  </div>
                   <h1 class="font-serif text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-900 leading-tight">
                     Welcome to<br />
                     <span class="text-ewha-green">Laboratory of Molecular Oncology</span>
                   </h1>
-                  <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                    Directed by <strong>Prof. Young-Ho Ahn, PhD</strong> in the Department of Molecular Medicine, our laboratory investigates the molecular mechanisms driving lung cancer metastasis, epithelial-mesenchymal transition (EMT), non-coding RNA networks, and tumor–stroma interactions.
-                  </p>
                   <div class="flex flex-wrap items-center gap-3 pt-1">
                     <button type="button" onclick="navigateTo('PUBLICATION')" class="px-5 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-sm font-semibold shadow-xs transition">
                       Explore Publications (${LAB_DATA.publications.length})
@@ -1923,7 +1924,7 @@
                   </div>
                 </div>
 
-                <!-- Right: 7-Slide Interactive Showcase (Scaled to 50% width & height) -->
+                <!-- Right: 7-Slide Interactive Showcase (Scaled to 50% width & height, Auto-Cycling) -->
                 <div class="lg:col-span-6 flex justify-center">
                   <div class="w-full max-w-[380px] sm:max-w-[420px] bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
                     <div id="hero-slide-viewport" onclick="openSlideZoomModal(${state.slideIndex})" class="aspect-16/10 bg-slate-900 relative overflow-hidden cursor-zoom-in group">
@@ -1964,15 +1965,30 @@
                       <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
                           ${slides.map((_, idx) => `
-                            <button type="button" onclick="setHeroSlide(${idx})" class="h-2 rounded-full transition-all ${idx === state.slideIndex ? 'w-6 bg-ewha-green' : 'w-2 bg-slate-300 hover:bg-slate-400'}" aria-label="Slide ${idx + 1}"></button>
+                            <button
+                              type="button"
+                              onclick="event.stopPropagation(); setHeroSlide(${idx})"
+                              aria-label="Go to slide ${idx + 1}"
+                              class="h-2 rounded-full transition-all ${
+                                idx === state.slideIndex ? 'w-6 bg-ewha-green' : 'w-2 bg-slate-300 hover:bg-slate-400'
+                              }"
+                            ></button>
                           `).join('')}
                         </div>
 
                         ${state.isAdmin ? `
                           <div class="flex items-center gap-1.5 text-xs">
-                            <button type="button" onclick="openSlideEditorModal(-1)" class="px-2.5 py-1 rounded-lg bg-ewha-green text-white font-semibold">+ Add Slide</button>
-                            <button type="button" onclick="openSlideEditorModal(${state.slideIndex})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Edit Slide</button>
-                            ${slides.length > 1 ? `<button type="button" onclick="deleteHeroSlide(${state.slideIndex})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Delete</button>` : ''}
+                            <button type="button" onclick="openSlideEditorModal(-1)" class="px-2.5 py-1 rounded-lg bg-ewha-light text-ewha-green font-bold hover:bg-emerald-100">
+                              + Slide
+                            </button>
+                            <button type="button" onclick="openSlideEditorModal(${state.slideIndex})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold hover:bg-amber-200">
+                              Edit
+                            </button>
+                            ${slides.length > 1 ? `
+                              <button type="button" onclick="deleteHeroSlide(${state.slideIndex})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold hover:bg-rose-200">
+                                Del
+                              </button>
+                            ` : ''}
                           </div>
                         ` : ''}
                       </div>
@@ -1983,21 +1999,16 @@
             </div>
           </section>
 
-          <!-- 4 Core Research Pillars -->
-          <section class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-14">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Research Focus</span>
-                <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Research</h2>
-              </div>
-              <p class="text-sm text-slate-500 max-w-xl">
-                Dissecting molecular mechanisms of lung tumor progression, EMT plasticity, non-coding RNAs, and tumor microenvironment remodeling.
-              </p>
+          <!-- 4 Core Research Pillars & Featured Lab Video -->
+          <section class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 sm:py-12">
+            <div class="mb-6">
+              <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Research Focus</span>
+              <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Research</h2>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
               ${(LAB_DATA.researchAreas || []).map((area, idx) => `
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-ewha-emerald/40 transition flex flex-col justify-between">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs hover:shadow-md hover:border-ewha-emerald/40 transition flex flex-col justify-between">
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-3">
                       <span class="px-2.5 py-1 rounded-lg bg-ewha-light text-ewha-green text-xs font-bold">
@@ -2009,7 +2020,7 @@
                         </button>
                       ` : ''}
                     </div>
-                    <h3 class="font-serif text-xl font-bold text-slate-900 mb-2.5">
+                    <h3 class="font-serif text-xl font-bold text-slate-900 mb-2">
                       ${escapeHtml(area.title)}
                     </h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
@@ -2019,51 +2030,63 @@
                 </div>
               `).join('')}
             </div>
-          </section>
 
-          <!-- Selected Recent Publications Highlight -->
-          <section class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pb-8">
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-              <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Recent Highlights</span>
-                  <h2 class="font-serif text-2xl font-extrabold text-slate-900 mt-0.5">Selected Publications</h2>
+            <!-- Embedded YouTube Video Frame & Selected Publications Grid -->
+            <div class="mt-8 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                <div class="w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-200">
+                  <iframe
+                    src="https://www.youtube.com/embed/36ovK9bv94I?start=1&rel=0"
+                    title="Laboratory of Molecular Oncology Video"
+                    class="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                  ></iframe>
                 </div>
-                <button type="button" onclick="navigateTo('PUBLICATION')" class="text-sm font-semibold text-ewha-green hover:text-ewha-emerald flex items-center gap-1">
-                  <span>View All ${LAB_DATA.publications.length} Publications</span>
-                  <span>→</span>
-                </button>
               </div>
 
-              <div class="divide-y divide-slate-100">
-                ${featuredPubs.map((pub) => `
-                  <div class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="space-y-1">
-                      <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <span class="px-2 py-0.5 rounded-md bg-ewha-green text-white font-bold">${pub.year}</span>
-                        <span class="font-bold text-ewha-emerald">${escapeHtml(pub.journal)}</span>
-                        <span class="text-slate-400">·</span>
-                        <span class="text-slate-500">${escapeHtml(pub.citation)}</span>
-                      </div>
-                      <h3 class="font-semibold text-slate-900 text-sm sm:text-base leading-snug">
-                        ${escapeHtml(pub.title)}
-                      </h3>
-                      <p class="text-xs text-slate-500">${escapeHtml(pub.authors)}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
-                      ${pub.doi ? `
-                        <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-light text-slate-700 hover:text-ewha-green text-xs font-semibold transition">
-                          DOI ↗
-                        </a>
-                      ` : ''}
-                      ${pub.pdfUrl ? `
-                        <a href="${escapeHtml(pub.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition">
-                          PDF ↗
-                        </a>
-                      ` : ''}
-                    </div>
+              <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Recent Highlights</span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Selected Publications</h2>
                   </div>
-                `).join('')}
+                  <button type="button" onclick="navigateTo('PUBLICATION')" class="text-sm font-semibold text-ewha-green hover:text-ewha-emerald flex items-center gap-1">
+                    <span>View All ${LAB_DATA.publications.length} Publications</span>
+                    <span>→</span>
+                  </button>
+                </div>
+
+                <div class="divide-y divide-slate-100">
+                  ${featuredPubs.map((pub) => `
+                    <div class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                          <span class="px-2 py-0.5 rounded-md bg-ewha-green text-white font-bold">${pub.year}</span>
+                          <span class="font-bold text-ewha-emerald">${escapeHtml(pub.journal)}</span>
+                          <span class="text-slate-400">·</span>
+                          <span class="text-slate-500">${escapeHtml(pub.citation)}</span>
+                        </div>
+                        <h3 class="font-semibold text-slate-900 text-sm sm:text-base leading-snug">
+                          ${escapeHtml(pub.title)}
+                        </h3>
+                        <p class="text-xs text-slate-500">${escapeHtml(pub.authors)}</p>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+                        ${pub.doi ? `
+                          <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-light text-slate-700 hover:text-ewha-green text-xs font-semibold transition">
+                            DOI ↗
+                          </a>
+                        ` : ''}
+                        ${pub.pdfUrl ? `
+                          <a href="${escapeHtml(pub.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition">
+                            PDF ↗
+                          </a>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
               </div>
             </div>
           </section>
@@ -2081,6 +2104,18 @@
     function setHeroSlide(idx) {
       state.slideIndex = idx;
       renderCurrentPage();
+    }
+
+    function startHeroAutoSlide() {
+      const len = (LAB_DATA.heroSlides || []).length;
+      if (len <= 1) return;
+      heroAutoSlideTimer = setInterval(() => {
+        if (state.activePage !== 'HOME') return;
+        const modalOverlay = document.getElementById('universal-modal');
+        if (modalOverlay && !modalOverlay.classList.contains('hidden')) return;
+        state.slideIndex = (state.slideIndex + 1) % len;
+        renderCurrentPage();
+      }, 4500);
     }
 
     function bindHeroSwipeEvents() {
