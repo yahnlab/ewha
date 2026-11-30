@@ -2167,9 +2167,9 @@
                 const driveId = extractGoogleDriveFileId(item.imageUrl);
                 return `
                   <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
-                    <div class="relative bg-slate-900 cursor-pointer group" onclick="openGalleryZoomModal(${JSON.stringify(item.title).replace(/"/g, '&quot;')}, ${JSON.stringify(imgSrc).replace(/"/g, '&quot;')}, ${JSON.stringify(item.visualType || 'conference').replace(/"/g, '&quot;')})">
+                    <div class="relative bg-slate-900 cursor-pointer group overflow-hidden max-h-72" onclick="openGalleryZoomModal(${JSON.stringify(item.title).replace(/"/g, '&quot;')}, ${JSON.stringify(imgSrc).replace(/"/g, '&quot;')}, ${JSON.stringify(item.visualType || 'conference').replace(/"/g, '&quot;')})">
                       ${imgSrc ? `
-                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" onerror="handleImageFallback(this, '${escapeHtml(driveId)}')" class="w-full h-auto block group-hover:opacity-95 transition" />
+                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" onerror="handleImageFallback(this, '${escapeHtml(driveId)}')" class="w-full h-auto max-h-72 object-cover object-top block group-hover:opacity-95 transition" />
                         <div class="hidden">${renderScientificIllustration(item.visualType || 'conference')}</div>
                       ` : renderScientificIllustration(item.visualType || 'conference')}
                     </div>
