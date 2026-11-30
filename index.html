@@ -39,6 +39,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+  <!-- Google Identity Services (Direct Google Drive Multi-Photo & PDF Upload) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <style>
     html {
       scroll-behavior: smooth;
@@ -86,14 +89,17 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
         <span class="font-bold tracking-wide uppercase text-emerald-300">Admin CMS Active</span>
-        <span class="px-2 py-0.5 rounded-md bg-blue-950 text-blue-200 border border-blue-700/70">
-          Media: Google Drive Link Ready
+        <span id="gdrive-sync-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+          Drive Upload: Setup Needed
         </span>
         <span id="cloud-sync-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
           DB: Local Browser Cache
         </span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openGoogleDriveConfigModal()" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white border border-blue-500 font-semibold transition">
+          Google Drive Setup
+        </button>
         <button type="button" onclick="openFirebaseConfigModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium transition">
           Firebase DB Setup
         </button>
@@ -261,9 +267,6 @@
     // =========================================================================
     // 1. DEFAULT LABORATORY DATA (Based on yhahn2.wixsite.com/ewha pages)
     // =========================================================================
-    const STORAGE_KEY = 'ewha_mol_oncology_lab_data_v5';
-    const FIREBASE_CFG_KEY = 'ewha_mol_oncology_firebase_cfg_v1';
-
     const DEFAULT_LAB_DATA = {
       // HOME 7-Slide Microscopy & Co-Culture Showcase
       heroSlides: [
@@ -914,9 +917,17 @@
     // =========================================================================
     // 2. APPLICATION STATE & STORAGE INITIALIZATION
     // =========================================================================
+    const STORAGE_KEY = 'ewha_mol_oncology_lab_data_v5';
+    const FIREBASE_CFG_KEY = 'ewha_mol_oncology_firebase_cfg_v1';
+    const GDRIVE_CFG_KEY = 'ewha_mol_oncology_gdrive_cfg_v1';
+
     let LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
     let firebaseDb = null;
     let firebaseAuth = null;
+
+    let gdriveConfig = { clientId: '', folderId: '' };
+    let gdriveAccessToken = '';
+    let gdriveTokenExpiry = 0;
 
     const state = {
       activePage: 'HOME',
@@ -941,6 +952,16 @@
       }
 
       try {
+        const savedGdrive = localStorage.getItem(GDRIVE_CFG_KEY);
+        if (savedGdrive) {
+          gdriveConfig = Object.assign({ clientId: '', folderId: '' }, JSON.parse(savedGdrive));
+          updateGdriveBadge();
+        }
+      } catch (err) {
+        console.warn('Google Drive config check skipped:', err);
+      }
+
+      try {
         const savedFb = localStorage.getItem(FIREBASE_CFG_KEY);
         if (savedFb) {
           const cfg = JSON.parse(savedFb);
@@ -948,6 +969,18 @@
         }
       } catch (err) {
         console.warn('Firebase config check skipped:', err);
+      }
+    }
+
+    function updateGdriveBadge() {
+      const badge = document.getElementById('gdrive-sync-badge');
+      if (!badge) return;
+      if (gdriveConfig && gdriveConfig.clientId) {
+        badge.textContent = 'Drive Upload: Ready';
+        badge.className = 'px-2 py-0.5 rounded-md bg-blue-950 text-blue-200 border border-blue-700';
+      } else {
+        badge.textContent = 'Drive Upload: Setup Needed';
+        badge.className = 'px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700';
       }
     }
 
@@ -1224,69 +1257,425 @@
     }
 
     // =========================================================================
-    // 4. SCIENTIFIC SVG ILLUSTRATIONS (Fallback before Google Drive link attached)
+    // 3B. DIRECT GOOGLE DRIVE MULTI-FILE UPLOAD ENGINE (OAuth 2.0 + Drive v3)
     // =========================================================================
-    function renderScientificIllustration(type, labelText) {
-      const safeLabel = escapeHtml(labelText || '');
-      const palettes = {
-        coculture3d: { bg1: '#022c22', bg2: '#064e3b', c1: '#34d399', c2: '#fb7185', tag: '3D Co-Culture Confocal' },
-        hyaluronan: { bg1: '#0f172a', bg2: '#1e3a8a', c1: '#38bdf8', c2: '#a7f3d0', tag: 'ECM / Hyaluronan Network' },
-        pathway: { bg1: '#1e1b4b', bg2: '#312e81', c1: '#818cf8', c2: '#34d399', tag: 'ZEB1 / ncRNA Circuitry' },
-        mirna: { bg1: '#172554', bg2: '#065f46', c1: '#2dd4bf', c2: '#f472b6', tag: 'miRNA–CAF Axis' },
-        scrna: { bg1: '#090d16', bg2: '#1e293b', c1: '#22d3ee', c2: '#facc15', tag: 'scRNA-seq UMAP Atlas' },
-        metastasis: { bg1: '#1f2937', bg2: '#064e3b', c1: '#10b981', c2: '#f87171', tag: 'In Vivo Metastasis Model' },
-        aibiomarker: { bg1: '#0f172a', bg2: '#00462A', c1: '#6ee7b7', c2: '#60a5fa', tag: 'Multi-Omics & AI Biomarkers' },
-        conference: { bg1: '#00321E', bg2: '#065f46', c1: '#a7f3d0', c2: '#fcd34d', tag: 'Academic Symposium & Poster' },
-        celebration: { bg1: '#064e3b', bg2: '#0f766e', c1: '#6ee7b7', c2: '#fde68a', tag: 'Lab Milestones & Collage' },
-        graduation: { bg1: '#1e293b', bg2: '#00462A', c1: '#34d399', c2: '#93c5fd', tag: 'Ewha Magok Lab Gathering' },
-        retreat: { bg1: '#00462A', bg2: '#1e3a8a', c1: '#6ee7b7', c2: '#fde047', tag: 'Research Forum & Team' }
-      };
-      const p = palettes[type] || palettes.coculture3d;
-
-      return `
-        <div class="w-full h-full relative flex flex-col justify-between p-4 select-none" style="background: linear-gradient(135deg, ${p.bg1} 0%, ${p.bg2} 100%);">
-          <svg class="absolute inset-0 w-full h-full opacity-35" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <radialGradient id="glow-${type}" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.7" />
-                <stop offset="100%" stop-color="${p.bg1}" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="130" cy="115" r="78" fill="url(#glow-${type})" />
-            <circle cx="275" cy="125" r="64" fill="${p.c2}" fill-opacity="0.22" />
-            <g stroke="${p.c1}" stroke-width="1.4" fill="none" opacity="0.75">
-              <path d="M40,170 Q120,60 210,130 T370,85" />
-              <path d="M30,95 Q150,190 250,90 T380,155" stroke="${p.c2}" />
-            </g>
-            <g fill="${p.c1}">
-              <circle cx="130" cy="115" r="7" />
-              <circle cx="152" cy="96" r="4.5" />
-              <circle cx="112" cy="134" r="5" />
-              <circle cx="164" cy="130" r="3.5" />
-            </g>
-            <g fill="${p.c2}">
-              <circle cx="268" cy="118" r="6" />
-              <circle cx="290" cy="136" r="4.5" />
-              <circle cx="248" cy="138" r="4" />
-            </g>
-          </svg>
-          <div class="relative z-10 flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white backdrop-blur-xs border border-white/20">
-              ${p.tag}
-            </span>
-            <span class="text-[11px] text-white/75 font-mono">Click to Zoom</span>
+    function openGoogleDriveConfigModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Direct Multi-Photo &amp; PDF Upload</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">Google Drive API Setup</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
           </div>
-          <div class="relative z-10">
-            <div class="text-white font-serif font-bold text-sm sm:text-base drop-shadow-xs truncate">
-              ${safeLabel}
+
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1.5 leading-relaxed">
+            <div class="font-bold">How to enable 1-click multi-photo upload to your Google Drive (3 mins):</div>
+            <p>1. Go to <strong>console.cloud.google.com</strong> → Create a project → Enable <strong>Google Drive API</strong>.</p>
+            <p>2. Open <strong>Credentials → Create Credentials → OAuth client ID (Web application)</strong>.</p>
+            <p>3. Under <em>Authorized JavaScript origins</em>, add your website URL (e.g., <code class="bg-white px-1 py-0.5 rounded border border-blue-200">${escapeHtml(window.location.origin)}</code>).</p>
+            <p>4. Paste the generated <strong>Client ID</strong> below. Uploaded photos are automatically placed in a folder named <em>Ewha_Lab_Website_Media</em> and shared publicly.</p>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Google OAuth 2.0 Client ID *</label>
+              <input id="gdrive-client-id" type="text" value="${escapeHtml(gdriveConfig.clientId || '')}" placeholder="1234567890-abcdefg.apps.googleusercontent.com" class="w-full p-2.5 rounded-xl border border-slate-300 font-mono" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Target Google Drive Folder ID (Optional — auto-created if blank)</label>
+              <input id="gdrive-folder-id" type="text" value="${escapeHtml(gdriveConfig.folderId || '')}" placeholder="Leave blank to auto-create 'Ewha_Lab_Website_Media' folder" class="w-full p-2.5 rounded-xl border border-slate-300 font-mono" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button type="button" onclick="clearGoogleDriveConfig()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Clear</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+              <button type="button" onclick="saveGoogleDriveConfigFromModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Save Drive Settings</button>
             </div>
           </div>
         </div>
-      `;
+      `, 'max-w-xl');
+    }
+
+    function saveGoogleDriveConfigFromModal() {
+      const clientId = (document.getElementById('gdrive-client-id')?.value || '').trim();
+      const folderId = (document.getElementById('gdrive-folder-id')?.value || '').trim();
+      if (!clientId) {
+        showToast('Please enter your Google OAuth Client ID.');
+        return;
+      }
+      gdriveConfig = { clientId, folderId };
+      gdriveAccessToken = '';
+      gdriveTokenExpiry = 0;
+      localStorage.setItem(GDRIVE_CFG_KEY, JSON.stringify(gdriveConfig));
+      updateGdriveBadge();
+      closeModal();
+      showToast('Google Drive direct upload configured!');
+    }
+
+    function clearGoogleDriveConfig() {
+      gdriveConfig = { clientId: '', folderId: '' };
+      gdriveAccessToken = '';
+      gdriveTokenExpiry = 0;
+      localStorage.removeItem(GDRIVE_CFG_KEY);
+      updateGdriveBadge();
+      closeModal();
+      showToast('Google Drive API settings cleared.');
+    }
+
+    function ensureGoogleDriveAccessToken() {
+      return new Promise((resolve, reject) => {
+        if (!gdriveConfig || !gdriveConfig.clientId) {
+          reject(new Error('MISSING_CLIENT_ID'));
+          return;
+        }
+        if (gdriveAccessToken && Date.now() < gdriveTokenExpiry - 60000) {
+          resolve(gdriveAccessToken);
+          return;
+        }
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          reject(new Error('Google Sign-In script is still loading. Please try again in 2 seconds.'));
+          return;
+        }
+        try {
+          const tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: gdriveConfig.clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: (resp) => {
+              if (resp && resp.access_token) {
+                gdriveAccessToken = resp.access_token;
+                gdriveTokenExpiry = Date.now() + ((resp.expires_in || 3500) * 1000);
+                resolve(gdriveAccessToken);
+              } else {
+                reject(new Error(resp?.error_description || 'Google authorization cancelled.'));
+              }
+            },
+            error_callback: (err) => {
+              reject(new Error(err?.message || 'Google popup closed or blocked.'));
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: gdriveAccessToken ? '' : 'consent' });
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function getOrCreateLabDriveFolder(token) {
+      if (gdriveConfig.folderId) return gdriveConfig.folderId;
+
+      const query = encodeURIComponent("mimeType='application/vnd.google-apps.folder' and name='Ewha_Lab_Website_Media' and trashed=false");
+      const searchRes = await fetch('https://www.googleapis.com/drive/v3/files?q=' + query + '&fields=files(id,name)', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (searchRes.ok) {
+        const searchData = await searchRes.json();
+        if (searchData.files && searchData.files.length > 0) {
+          gdriveConfig.folderId = searchData.files[0].id;
+          localStorage.setItem(GDRIVE_CFG_KEY, JSON.stringify(gdriveConfig));
+          return gdriveConfig.folderId;
+        }
+      }
+
+      const createRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: 'Ewha_Lab_Website_Media',
+          mimeType: 'application/vnd.google-apps.folder'
+        })
+      });
+      if (createRes.ok) {
+        const folderData = await createRes.json();
+        if (folderData.id) {
+          gdriveConfig.folderId = folderData.id;
+          localStorage.setItem(GDRIVE_CFG_KEY, JSON.stringify(gdriveConfig));
+          return folderData.id;
+        }
+      }
+      return '';
+    }
+
+    async function uploadSingleFileToDrive(file, token, folderId) {
+      const metadata = { name: file.name };
+      if (folderId) metadata.parents = [folderId];
+
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+      form.append('file', file);
+
+      const uploadRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+        body: form
+      });
+
+      if (!uploadRes.ok) {
+        const errText = await uploadRes.text();
+        throw new Error('Drive upload failed: ' + errText);
+      }
+
+      const uploaded = await uploadRes.json();
+      const fileId = uploaded.id;
+
+      // Automatically set sharing permission to "Anyone with the link"
+      await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '/permissions', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ role: 'reader', type: 'anyone' })
+      });
+
+      return {
+        id: fileId,
+        name: file.name,
+        imageUrl: 'https://lh3.googleusercontent.com/d/' + fileId,
+        pdfUrl: 'https://drive.google.com/file/d/' + fileId + '/view'
+      };
+    }
+
+    // Batch upload multiple photos directly from PC to Google Drive -> Gallery
+    async function handleMultiPhotoDriveUpload(inputEl, targetIdx) {
+      const files = Array.from((inputEl && inputEl.files) || []);
+      if (!files.length) return;
+      inputEl.value = '';
+
+      if (!gdriveConfig || !gdriveConfig.clientId) {
+        openGoogleDriveConfigModal();
+        showToast('First enter your Google OAuth Client ID to enable direct Drive upload.');
+        return;
+      }
+
+      try {
+        openModal(`
+          <div class="space-y-4 text-center py-4">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 mx-auto flex items-center justify-center animate-pulse">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-slate-900">Uploading to Google Drive...</h3>
+            <p id="drive-upload-progress-text" class="text-xs text-slate-600">Connecting to Google Drive account...</p>
+          </div>
+        `, 'max-w-md');
+
+        const token = await ensureGoogleDriveAccessToken();
+        const folderId = await getOrCreateLabDriveFolder(token);
+
+        let matchedCount = 0;
+        let createdCount = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const statusEl = document.getElementById('drive-upload-progress-text');
+          if (statusEl) {
+            statusEl.textContent = `Uploading ${i + 1} of ${files.length}: ${f.name}`;
+          }
+
+          const result = await uploadSingleFileToDrive(f, token, folderId);
+
+          if (typeof targetIdx === 'number' && targetIdx >= 0 && LAB_DATA.galleryItems[targetIdx]) {
+            LAB_DATA.galleryItems[targetIdx].imageUrl = result.imageUrl;
+            matchedCount++;
+          } else {
+            const lowerName = f.name.toLowerCase();
+            const baseName = lowerName.replace(/\.[^/.]+$/, '');
+            const existingIdx = LAB_DATA.galleryItems.findIndex((g) => {
+              const gTitle = (g.title || '').toLowerCase();
+              const gOrig = (g.originalFilename || '').toLowerCase();
+              const gBase = gTitle.replace(/\.[^/.]+$/, '');
+              return gTitle === lowerName || gOrig === lowerName || gBase === baseName;
+            });
+
+            if (existingIdx >= 0) {
+              LAB_DATA.galleryItems[existingIdx].imageUrl = result.imageUrl;
+              matchedCount++;
+            } else {
+              LAB_DATA.galleryItems.unshift({
+                id: 'gal-' + Date.now() + '-' + i,
+                category: state.galleryFilter !== 'All' ? state.galleryFilter : 'Lab Events',
+                date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
+                originalFilename: f.name,
+                title: f.name,
+                caption: 'Laboratory of Molecular Oncology — Ewha Womans University College of Medicine.',
+                visualType: 'retreat',
+                imageUrl: result.imageUrl
+              });
+              createdCount++;
+            }
+          }
+        }
+
+        persistLabData(`Uploaded ${files.length} photo(s) to Google Drive (${matchedCount} updated, ${createdCount} added).`);
+        closeModal();
+        renderCurrentPage();
+      } catch (err) {
+        closeModal();
+        if (err && err.message === 'MISSING_CLIENT_ID') {
+          openGoogleDriveConfigModal();
+        } else {
+          showToast(err?.message || 'Google Drive upload failed.');
+        }
+      }
+    }
+
+    // Upload a single image or PDF directly to Google Drive inside any editor modal
+    async function handleSingleDriveUploadForInput(inputEl, targetInputId, isPdf, onComplete) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      inputEl.value = '';
+
+      if (!gdriveConfig || !gdriveConfig.clientId) {
+        openGoogleDriveConfigModal();
+        showToast('First configure your Google OAuth Client ID in Google Drive Setup.');
+        return;
+      }
+
+      try {
+        showToast('Uploading ' + file.name + ' to Google Drive...');
+        const token = await ensureGoogleDriveAccessToken();
+        const folderId = await getOrCreateLabDriveFolder(token);
+        const result = await uploadSingleFileToDrive(file, token, folderId);
+
+        const targetEl = document.getElementById(targetInputId);
+        if (targetEl) {
+          targetEl.value = isPdf ? result.pdfUrl : result.imageUrl;
+        }
+        if (typeof onComplete === 'function') {
+          onComplete(result);
+        }
+        showToast('Uploaded to Google Drive & linked!');
+      } catch (err) {
+        showToast(err?.message || 'Google Drive upload failed.');
+      }
     }
 
     // =========================================================================
-    // 5. NAVIGATION & ROUTING
+    // 4. SCIENTIFIC VECTOR ILLUSTRATIONS (Fallback when no photo is linked)
+    // =========================================================================
+    function renderScientificIllustration(type, label) {
+      const safeLabel = escapeHtml(label || 'Molecular Oncology');
+      switch (type) {
+        case 'coculture3d':
+          return `
+            <svg viewBox="0 0 800 500" class="w-full h-full bg-slate-950" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="spheroidGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.85" />
+                  <stop offset="55%" stop-color="#047857" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#022c22" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="800" height="500" fill="#06131a" />
+              <circle cx="400" cy="250" r="190" fill="url(#spheroidGlow)" />
+              <g stroke="#38bdf8" stroke-width="2" stroke-opacity="0.45" fill="none">
+                <path d="M120,140 C260,210 540,180 690,110" />
+                <path d="M90,340 C280,290 510,360 720,290" />
+                <path d="M180,430 C340,310 470,220 640,420" />
+                <path d="M210,70 C330,220 460,280 590,75" />
+              </g>
+              <g fill="#34d399" fill-opacity="0.75">
+                <circle cx="385" cy="240" r="34" />
+                <circle cx="425" cy="230" r="28" />
+                <circle cx="410" cy="272" r="31" />
+                <circle cx="370" cy="270" r="25" />
+                <circle cx="445" cy="262" r="20" />
+                <circle cx="350" cy="225" r="18" />
+                <circle cx="485" cy="220" r="10" />
+                <circle cx="520" cy="198" r="7" />
+                <circle cx="315" cy="295" r="11" />
+                <circle cx="280" cy="318" r="7" />
+              </g>
+              <g fill="#60a5fa" fill-opacity="0.85">
+                <ellipse cx="265" cy="200" rx="18" ry="5" transform="rotate(24 265 200)" />
+                <ellipse cx="535" cy="315" rx="20" ry="5" transform="rotate(-18 535 315)" />
+                <ellipse cx="470" cy="155" rx="16" ry="4" transform="rotate(40 470 155)" />
+                <ellipse cx="325" cy="370" rx="19" ry="5" transform="rotate(-32 325 370)" />
+              </g>
+              <text x="28" y="468" fill="#a7f3d0" font-family="monospace" font-size="14" font-weight="bold">${safeLabel} · 3D Tumor–CAF Co-Culture</text>
+            </svg>
+          `;
+        case 'hyaluronan':
+          return `
+            <svg viewBox="0 0 800 500" class="w-full h-full bg-slate-950" preserveAspectRatio="xMidYMid slice">
+              <rect width="800" height="500" fill="#071915" />
+              <g stroke="#2dd4bf" stroke-width="1.8" stroke-opacity="0.5" fill="none">
+                <path d="M50,100 Q200,40 350,120 T650,90 T780,140" />
+                <path d="M30,210 Q220,150 400,230 T760,200" />
+                <path d="M40,320 Q250,260 430,340 T770,310" />
+                <path d="M60,420 Q240,370 420,430 T750,400" />
+                <path d="M160,30 Q190,250 140,470" />
+                <path d="M390,20 Q420,250 370,480" />
+                <path d="M610,30 Q580,250 630,470" />
+              </g>
+              <g fill="#fbbf24" fill-opacity="0.85">
+                <circle cx="160" cy="115" r="7" />
+                <circle cx="390" cy="228" r="8" />
+                <circle cx="610" cy="318" r="7" />
+                <circle cx="375" cy="422" r="7" />
+              </g>
+              <circle cx="400" cy="250" r="56" fill="#059669" fill-opacity="0.65" stroke="#6ee7b7" stroke-width="2.5" />
+              <text x="400" y="255" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="bold">ZEB1 / ITIH2</text>
+              <text x="28" y="468" fill="#99f6e4" font-family="monospace" font-size="14" font-weight="bold">${safeLabel} · Pericellular Hyaluronan Matrix</text>
+            </svg>
+          `;
+        case 'pathway':
+          return `
+            <svg viewBox="0 0 800 500" class="w-full h-full bg-slate-950" preserveAspectRatio="xMidYMid slice">
+              <rect width="800" height="500" fill="#0b1324" />
+              <g font-family="sans-serif" font-weight="bold" font-size="15" text-anchor="middle">
+                <rect x="95" y="195" width="150" height="64" rx="16" fill="#00462A" stroke="#34d399" stroke-width="2.5" />
+                <text x="170" y="232" fill="#ffffff">ZEB1</text>
+                <rect x="330" y="110" width="165" height="58" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+                <text x="412" y="144" fill="#bae6fd">miR-200 / miR-34a</text>
+                <rect x="330" y="295" width="165" height="58" rx="14" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+                <text x="412" y="329" fill="#fef08a">lncRNA / circRNA</text>
+                <rect x="570" y="195" width="165" height="64" rx="16" fill="#065f46" stroke="#6ee7b7" stroke-width="2.5" />
+                <text x="652" y="232" fill="#ffffff">EMT &amp; Metastasis</text>
+              </g>
+              <g stroke="#94a3b8" stroke-width="2.5" fill="none">
+                <path d="M245,212 L325,148" />
+                <path d="M245,242 L325,318" />
+                <path d="M495,148 L565,212" />
+                <path d="M495,318 L565,242" />
+              </g>
+              <text x="28" y="468" fill="#cbd5e1" font-family="monospace" font-size="14" font-weight="bold">${safeLabel} · Regulatory Signaling Axis</text>
+            </svg>
+          `;
+        default:
+          return `
+            <svg viewBox="0 0 800 500" class="w-full h-full bg-slate-950" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="ewhaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#00321E" />
+                  <stop offset="55%" stop-color="#00462A" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+              </defs>
+              <rect width="800" height="500" fill="url(#ewhaGrad)" />
+              <g stroke="#34d399" stroke-opacity="0.22" stroke-width="1.5" fill="none">
+                <circle cx="400" cy="235" r="85" />
+                <circle cx="400" cy="235" r="145" />
+                <circle cx="400" cy="235" r="205" />
+              </g>
+              <text x="400" y="228" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="22" font-weight="bold">Laboratory of Molecular Oncology</text>
+              <text x="400" y="258" text-anchor="middle" fill="#a7f3d0" font-family="sans-serif" font-size="14">Ewha Womans University College of Medicine</text>
+              <text x="28" y="468" fill="#a7f3d0" font-family="monospace" font-size="14" font-weight="bold">${safeLabel}</text>
+            </svg>
+          `;
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & PAGE ROUTER
     // =========================================================================
     function navigateTo(pageName) {
       state.activePage = pageName;
@@ -1296,15 +1685,12 @@
     }
 
     function updateNavButtons() {
-      const buttons = document.querySelectorAll('.nav-btn');
-      buttons.forEach((btn) => {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
         const target = btn.getAttribute('data-nav');
         if (target === state.activePage) {
-          btn.classList.add('bg-ewha-green', 'text-white', 'shadow-xs');
-          btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+          btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-ewha-green text-white shadow-xs transition';
         } else {
-          btn.classList.remove('bg-ewha-green', 'text-white', 'shadow-xs');
-          btn.classList.add('text-slate-700', 'hover:bg-slate-100');
+          btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-ewha-light hover:text-ewha-green transition';
         }
       });
     }
@@ -2016,17 +2402,26 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+              <!-- Direct Multi-Photo Upload to Google Drive -->
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <span>Upload Photos to Google Drive</span>
+                <input type="file" multiple accept="image/*" onchange="handleMultiPhotoDriveUpload(this, -1)" class="hidden" />
+              </label>
+
               <!-- Batch Google Drive Link Importer -->
               <button type="button" onclick="openBatchDriveGalleryModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                 </svg>
-                <span>Batch Link Google Drive</span>
+                <span>Paste Drive Links</span>
               </button>
 
               ${state.isAdmin ? `
-                <button type="button" onclick="openGalleryEditorModal(-1)" class="px-4 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
-                  [+ Add Google Drive Photo]
+                <button type="button" onclick="openGalleryEditorModal(-1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-xs transition">
+                  [+ New Post]
                 </button>
               ` : ''}
             </div>
@@ -2071,9 +2466,15 @@
                 </div>
 
                 <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <button type="button" onclick="openQuickDriveLinkModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
-                    <span>Link Google Drive</span>
-                  </button>
+                  <div class="flex items-center gap-1.5">
+                    <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ewha-light hover:bg-ewha-green text-ewha-green hover:text-white border border-ewha-emerald/25 font-semibold transition">
+                      <span>Upload to Drive</span>
+                      <input type="file" accept="image/*" onchange="handleMultiPhotoDriveUpload(this, ${originalIdx})" class="hidden" />
+                    </label>
+                    <button type="button" onclick="openQuickDriveLinkModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
+                      <span>Link</span>
+                    </button>
+                  </div>
 
                   ${state.isAdmin ? `
                     <div class="flex items-center gap-1.5">
@@ -2853,11 +3254,17 @@ collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
               </div>
               <div>
                 <label class="font-bold text-slate-700 block mb-1">PubMed ID (PMID)</label>
-                <input id="ed-pub-pmid" type="text" value="${escapeHtml(p.pmid)}" placeholder="40454471" class="w-full p-2.5 rounded-xl border border-slate-300" />
+                <input id="ed-pub-pmid" type="text" value="${escapeHtml(p.pmid || '')}" placeholder="40454471" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
             </div>
-            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
-              <label class="font-bold text-blue-900 block">Google Drive Paper PDF Share Link (Unlimited Storage)</label>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="font-bold text-blue-900">Google Drive Paper PDF (Unlimited Storage)</label>
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition">
+                  <span>Upload PDF to Google Drive</span>
+                  <input type="file" accept="application/pdf" onchange="handleSingleDriveUploadForInput(this, 'ed-pub-pdf', true)" class="hidden" />
+                </label>
+              </div>
               <input id="ed-pub-pdf" type="text" value="${escapeHtml(p.pdfUrl || '')}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
             </div>
             <div>
@@ -2991,19 +3398,25 @@ collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
             </div>
             <div>
               <label class="font-bold text-slate-700 block mb-1">Photo Title / Filename</label>
-              <input id="ed-gal-title" type="text" value="${escapeHtml(g.title)}" placeholder="e.g., FRRF.jpg or 2026 Symposium" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              <input id="ed-gal-title" type="text" value="${escapeHtml(g.title)}" placeholder="e.g., FRRF.jpg" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div>
               <label class="font-bold text-slate-700 block mb-1">Description / Caption</label>
               <textarea id="ed-gal-caption" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(g.caption)}</textarea>
             </div>
-            <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-1.5">
-              <label class="font-bold text-blue-900 block">Google Drive Photo Share Link (Recommended · Unlimited Storage)</label>
+            <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="font-bold text-blue-900">Google Drive Photo (Unlimited Storage)</label>
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition">
+                  <span>Upload Photo to Google Drive</span>
+                  <input type="file" accept="image/*" onchange="handleSingleDriveUploadForInput(this, 'ed-gal-url', false, (res) => { const t = document.getElementById('ed-gal-title'); if (t && !t.value) t.value = res.name; })" class="hidden" />
+                </label>
+              </div>
               <input id="ed-gal-url" type="text" value="${g.imageUrl && !g.imageUrl.startsWith('data:') ? escapeHtml(g.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
-              <p class="text-[11px] text-blue-800">Make sure Google Drive sharing is set to "Anyone with the link".</p>
+              <p class="text-[11px] text-blue-800">Uploading directly automatically stores the photo in your Google Drive and sets public view permissions.</p>
             </div>
             <div>
-              <label class="font-bold text-slate-500 block mb-1">Or Upload Photo File Directly from Computer</label>
+              <label class="font-bold text-slate-500 block mb-1">Or Save Compressed Copy in Browser/Firebase</label>
               <input type="file" accept="image/*" onchange="processImageFileInput(this, (url, fname) => { tempGalleryImageUrl = url; const u = document.getElementById('ed-gal-url'); if (u) u.value = ''; const t = document.getElementById('ed-gal-title'); if (t && !t.value) t.value = fname; showToast('Photo ready to save.'); })" class="w-full text-xs" />
             </div>
           </div>
