@@ -1,0 +1,3056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratory of Molecular Oncology | Ewha Womans University</title>
+
+  <!-- Google Fonts: Inter & Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Merriweather', 'Georgia', 'serif']
+          },
+          colors: {
+            ewha: {
+              green: '#00462A',
+              dark: '#00321E',
+              emerald: '#0D7A4E',
+              light: '#EBF5F0',
+              gold: '#B48A3E'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Firebase Compat SDKs (Lightweight JSON metadata sync across devices) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .page-fade {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Admin Status Banner (Visible only when Admin Mode is active) -->
+  <div id="admin-status-bar" class="hidden bg-slate-900 text-white border-b border-slate-700 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-bold tracking-wide uppercase text-emerald-300">Admin CMS Active</span>
+        <span class="px-2 py-0.5 rounded-md bg-blue-950 text-blue-200 border border-blue-700/70">
+          Media: Google Drive Link Ready
+        </span>
+        <span id="cloud-sync-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+          DB: Local Browser Cache
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openFirebaseConfigModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium transition">
+          Firebase DB Setup
+        </button>
+        <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium transition">
+          <span>Import JSON</span>
+          <input type="file" accept=".json,application/json" onchange="importLabDataJson(this)" class="hidden" />
+        </label>
+        <button type="button" onclick="exportLabDataJson()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium transition">
+          Export JSON
+        </button>
+        <button type="button" onclick="confirmResetDefaults()" class="px-2.5 py-1 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-200 border border-amber-700/60 font-medium transition">
+          Reset Defaults
+        </button>
+        <button type="button" onclick="logoutAdmin()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold transition">
+          Exit Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Institutional Header & 5-Page Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="bg-ewha-green text-white text-xs py-1.5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-medium tracking-wide">Ewha Womans University College of Medicine · Department of Molecular Medicine</span>
+        <span class="text-emerald-200 hidden sm:inline">Principal Investigator: Young-Ho Ahn, PhD</span>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3.5">
+        <!-- Brand / Lab Identity -->
+        <button type="button" onclick="navigateTo('HOME')" class="text-left group focus:outline-none">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-ewha-green text-white flex items-center justify-center font-serif font-bold text-lg shadow-xs group-hover:bg-ewha-emerald transition">
+              MO
+            </div>
+            <div>
+              <div class="font-serif font-bold text-base sm:text-lg text-slate-900 leading-tight group-hover:text-ewha-green transition">
+                Laboratory of Molecular Oncology
+              </div>
+              <div class="text-xs text-slate-500 font-medium">
+                Young-Ho Ahn, PhD · Ewha Womans University
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation (Exact 5-menu structure) -->
+        <nav class="hidden md:flex items-center gap-1.5" aria-label="Main Navigation">
+          <button type="button" data-nav="HOME" onclick="navigateTo('HOME')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">
+            HOME
+          </button>
+          <button type="button" data-nav="PI" onclick="navigateTo('PI')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">
+            PI
+          </button>
+          <button type="button" data-nav="Researchers" onclick="navigateTo('Researchers')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">
+            Researchers
+          </button>
+          <button type="button" data-nav="PUBLICATION" onclick="navigateTo('PUBLICATION')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">
+            PUBLICATION
+          </button>
+          <button type="button" data-nav="GALLERY" onclick="navigateTo('GALLERY')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition">
+            GALLERY
+          </button>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200" aria-label="Open menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu-drawer" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1.5">
+      <button type="button" data-nav="HOME" onclick="navigateTo('HOME'); toggleMobileMenu(false)" class="nav-btn block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold">
+        HOME
+      </button>
+      <button type="button" data-nav="PI" onclick="navigateTo('PI'); toggleMobileMenu(false)" class="nav-btn block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold">
+        PI
+      </button>
+      <button type="button" data-nav="Researchers" onclick="navigateTo('Researchers'); toggleMobileMenu(false)" class="nav-btn block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold">
+        Researchers
+      </button>
+      <button type="button" data-nav="PUBLICATION" onclick="navigateTo('PUBLICATION'); toggleMobileMenu(false)" class="nav-btn block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold">
+        PUBLICATION
+      </button>
+      <button type="button" data-nav="GALLERY" onclick="navigateTo('GALLERY'); toggleMobileMenu(false)" class="nav-btn block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold">
+        GALLERY
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Content Container -->
+  <main id="app-content" class="flex-1"></main>
+
+  <!-- Institutional Footer -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <!-- Ewha Quick Links Bar -->
+      <div class="flex flex-wrap items-center gap-2.5 pb-8 mb-8 border-b border-slate-800">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-2">Institutional Links:</span>
+        <a href="https://www.ewha.ac.kr" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-ewha-green text-xs font-medium text-slate-200 transition">
+          EWHA WOMANS UNIVERSITY
+        </a>
+        <a href="https://www.eumc.ac.kr" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-ewha-green text-xs font-medium text-slate-200 transition">
+          EWHA COLLEGE OF MEDICINE
+        </a>
+        <a href="https://lib.ewha.ac.kr" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-ewha-green text-xs font-medium text-slate-200 transition">
+          EWHA LIBRARY
+        </a>
+        <a href="https://eureka.ewha.ac.kr" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-ewha-green text-xs font-medium text-slate-200 transition">
+          EUREKA PORTAL
+        </a>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-1.5 text-xs sm:text-sm">
+          <div class="font-serif font-bold text-white text-base">
+            Laboratory of Molecular Oncology
+          </div>
+          <p class="text-slate-400">
+            Department of Molecular Medicine, Ewha Womans University College of Medicine
+          </p>
+          <p class="text-slate-400">
+            Rm 714, 25 Magokdong-ro 2-gil (808-1 Magok-dong), Gangseo-gu, Seoul 07804, Republic of Korea
+          </p>
+          <p class="text-slate-400">
+            Tel: +82-2-6986-6268 (Office) / +82-2-6986-6041 (Lab) · E-mail: <a href="mailto:yahn@ewha.ac.kr" class="text-emerald-400 hover:underline">yahn@ewha.ac.kr</a>
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:items-end gap-2">
+          <div class="text-xs text-slate-500">
+            © Laboratory of Molecular Oncology, Ewha Womans University. All rights reserved.
+          </div>
+          <!-- Subtle Admin CMS Trigger Button -->
+          <button type="button" onclick="openAdminLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700/80 text-xs font-medium transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span id="footer-admin-label">Admin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Universal Modal Overlay -->
+  <div id="universal-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event)">
+    <div id="universal-modal-card" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 relative">
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification Banner -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5">
+    <span class="h-2 w-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-message">Saved successfully.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT LABORATORY DATA (Based on yhahn2.wixsite.com/ewha pages)
+    // =========================================================================
+    const STORAGE_KEY = 'ewha_mol_oncology_lab_data_v5';
+    const FIREBASE_CFG_KEY = 'ewha_mol_oncology_firebase_cfg_v1';
+
+    const DEFAULT_LAB_DATA = {
+      // HOME 7-Slide Microscopy & Co-Culture Showcase
+      heroSlides: [
+        {
+          id: 'slide-1',
+          title: 'co-culture-2',
+          subtitle: '3D Spheroid Co-Culture of Lung Adenocarcinoma Cells & CAFs',
+          caption: 'Fluorescence confocal visualization of invasive protrusions formed when ZEB1-high lung tumor spheroids interact with activated cancer-associated fibroblasts.',
+          visualType: 'coculture3d',
+          imageUrl: ''
+        },
+        {
+          id: 'slide-2',
+          title: 'co-culture-1',
+          subtitle: 'Tumor–Stroma Crosstalk & Extracellular Matrix Remodeling',
+          caption: 'Pericellular hyaluronan network reorganization mediated by ZEB1 and ITIH2 enhances cancer cell collective invasion.',
+          visualType: 'hyaluronan',
+          imageUrl: ''
+        },
+        {
+          id: 'slide-3',
+          title: 'fig1.jpg',
+          subtitle: 'ZEB1-Regulated EMT & Non-Coding RNA Signaling Axis',
+          caption: 'Transcriptional and post-transcriptional regulatory circuitry linking ZEB1, miR-200/miR-34a, lncRNAs, and circular RNAs.',
+          visualType: 'pathway',
+          imageUrl: ''
+        },
+        {
+          id: 'slide-4',
+          title: 'miRNA-CAF Activation',
+          subtitle: 'miR-224 & miR-196a Mediated Fibroblast Reprogramming',
+          caption: 'Small RNA sequencing identifies stromal microRNAs driving myofibroblastic activation and pro-metastatic cytokine secretion.',
+          visualType: 'mirna',
+          imageUrl: ''
+        },
+        {
+          id: 'slide-5',
+          title: 'Single-Cell TME Atlas',
+          subtitle: 'Cancer-Associated Fibroblast Subpopulations in Lung Cancer',
+          caption: 'Single-cell transcriptomic dissection of heterogeneous CAF subsets in human lung adenocarcinoma tissues.',
+          visualType: 'scrna',
+          imageUrl: ''
+        },
+        {
+          id: 'slide-6',
+          title: 'Metastatic Colonization',
+          subtitle: 'In Vivo Bioluminescence & Brain/Lung Metastasis Modeling',
+          caption: 'Preclinical orthotopic and tail-vein metastasis models evaluating anti-metastatic RNA and small-molecule therapeutics.',
+          visualType: 'metastasis',
+          imageUrl: ''
+        },
+        {
+          id: 'slide-7',
+          title: 'AI Biomarker Discovery',
+          subtitle: 'Transcriptomics & Neural Network Prognostic Models',
+          caption: 'Integrating multi-omics patient cohorts with machine learning frameworks to discover refractory lung cancer biomarkers.',
+          visualType: 'aibiomarker',
+          imageUrl: ''
+        }
+      ],
+
+      // HOME 4 Core Research Areas
+      researchAreas: [
+        {
+          id: 'res-emt',
+          badge: '01 · EMT & Invasion',
+          title: 'Cancer Metastasis & EMT',
+          description: 'Investigating the molecular mechanisms of Epithelial-Mesenchymal Transition (EMT), particularly focusing on the ZEB1-regulated signaling pathways.'
+        },
+        {
+          id: 'res-ncrna',
+          badge: '02 · Regulatory RNAs',
+          title: 'Non-coding RNA Networks',
+          description: 'Identification and functional characterization of miRNAs, lncRNAs, and circular RNAs as critical regulators of tumor progression and potential biomarkers.'
+        },
+        {
+          id: 'res-tme',
+          badge: '03 · Tumor Stroma',
+          title: 'Tumor Microenvironment (TME)',
+          description: 'Exploring the dynamic crosstalk between cancer cells and cancer-associated fibroblasts (CAFs), including hyaluronan network and ECM remodeling.'
+        },
+        {
+          id: 'res-therapeutics',
+          badge: '04 · Translational Oncology',
+          title: 'Therapeutic Targets & Biomarkers',
+          description: 'Integrating high-throughput transcriptomics and AI-driven models to develop novel diagnostic and therapeutic strategies for refractory lung cancer.'
+        }
+      ],
+
+      // PI Page Data (yhahn2.wixsite.com/ewha/pi)
+      pi: {
+        name: 'Young-Ho Ahn, PhD',
+        title: 'Professor, Department of Molecular Medicine',
+        institution: 'Ewha Womans University College of Medicine',
+        address: 'Rm 714, Ewha Womans University College of Medicine, 25 Magokdong-ro 2-gil, Gangseo-gu, Seoul 07804, Republic of Korea',
+        email: 'yahn@ewha.ac.kr',
+        phoneOffice: '+82-2-6986-6268',
+        phoneLab: '+82-2-6986-6041',
+        photoUrl: '',
+        researchInterests: [
+          'Lung cancer',
+          'Metastasis',
+          'Epithelial-to-mesenchymal transition',
+          'microRNAs',
+          'long non-coding RNAs',
+          'Tumor microenvironment'
+        ],
+        workExperience: [
+          {
+            period: 'Mar 2021 – Present',
+            role: 'Professor',
+            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine, Seoul, Korea',
+            detail: ''
+          },
+          {
+            period: 'Mar 2016 – Feb 2021',
+            role: 'Associate Professor',
+            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine, Seoul, Korea',
+            detail: ''
+          },
+          {
+            period: 'Mar 2014 – Feb 2016',
+            role: 'Assistant Professor',
+            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine, Seoul, Korea',
+            detail: ''
+          },
+          {
+            period: 'Nov 2010 – Feb 2014',
+            role: 'Instructor',
+            organization: 'Department of Thoracic/Head & Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA',
+            detail: ''
+          },
+          {
+            period: 'Nov 2006 – Nov 2010',
+            role: 'Postdoctoral Fellow',
+            organization: 'Department of Thoracic/Head & Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA',
+            detail: 'Advisor: Jonathan M. Kurie, M.D.'
+          },
+          {
+            period: 'Sep 2004 – Oct 2006',
+            role: 'Postdoctoral Fellow',
+            organization: 'School of Biological Sciences, Seoul National University, Seoul, Korea',
+            detail: 'Advisor: Seung Hwan Hong, Ph.D.'
+          }
+        ],
+        education: [
+          {
+            period: 'Mar 1999 – Aug 2004',
+            degree: 'Ph.D. in Biological Sciences',
+            institution: 'Seoul National University, Seoul, Korea',
+            thesis: 'Thesis: Studies on the mechanisms of 8-Cl-cAMP-induced growth inhibition and apoptosis',
+            advisor: 'Advisor: Seung Hwan Hong, Ph.D.'
+          },
+          {
+            period: 'Mar 1997 – Feb 1999',
+            degree: 'M.S. in Biological Sciences',
+            institution: 'Seoul National University, Seoul, Korea',
+            thesis: 'Thesis: Depletion of intracellular zinc induces apoptosis in mouse primary neuron cultures',
+            advisor: 'Advisor: Seung Hwan Hong, Ph.D.'
+          },
+          {
+            period: 'Mar 1993 – Feb 1997',
+            degree: 'B.S. in Molecular Biology',
+            institution: 'Seoul National University, Seoul, Korea',
+            thesis: '',
+            advisor: ''
+          }
+        ]
+      },
+
+      // Researchers Page Data (yhahn2.wixsite.com/ewha/researchers)
+      currentMembers: [
+        {
+          id: 'mem-1',
+          name: 'Inyoung Cheon',
+          role: 'Combined MS-PhD Student',
+          email: 'Department of Molecular Medicine',
+          focus: 'miR-200-mediated inactivation of cancer-associated fibroblasts & tumor microenvironment crosstalk',
+          photoUrl: ''
+        },
+        {
+          id: 'mem-2',
+          name: 'Jihye Park',
+          role: 'Combined MS-PhD Student',
+          email: 'Department of Molecular Medicine',
+          focus: 'ZEB1-driven extracellular matrix remodeling & brain metastatic colonization in lung cancer',
+          photoUrl: ''
+        },
+        {
+          id: 'mem-3',
+          name: 'Seongran Cho',
+          role: 'Combined MS-PhD Student',
+          email: 'Department of Molecular Medicine',
+          focus: 'Circular RNA networks (circDennd1b) & MAPK signaling in lung adenocarcinoma invasion',
+          photoUrl: ''
+        },
+        {
+          id: 'mem-4',
+          name: 'Eunbi Han',
+          role: 'Combined MS-PhD Student',
+          email: 'Department of Molecular Medicine',
+          focus: 'Non-coding RNA regulation & therapeutic target discovery in refractory lung cancer',
+          photoUrl: ''
+        }
+      ],
+      alumniMembers: [
+        {
+          id: 'alum-1',
+          name: 'Jeong Seon Kim, PhD',
+          degree: 'Ph.D. Alumni',
+          affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University College of Medicine'
+        },
+        {
+          id: 'alum-2',
+          name: 'Eun Ju Kim, PhD',
+          degree: 'Ph.D. Alumni',
+          affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University College of Medicine'
+        },
+        {
+          id: 'alum-3',
+          name: 'Sieun Lee, PhD',
+          degree: 'Ph.D. Alumni',
+          affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University College of Medicine'
+        },
+        {
+          id: 'alum-4',
+          name: 'Seon Yeong Oh, MS',
+          degree: 'M.S. Alumni',
+          affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University College of Medicine'
+        }
+      ],
+
+      // Publications: Complete 24 peer-reviewed papers (2012-2026)
+      publications: [
+        {
+          id: 'pub-2026-circdennd1b',
+          year: 2026,
+          topic: 'ncRNA Networks',
+          highlight: true,
+          title: 'ZEB1-mediated suppression of circDennd1b promotes the migration and invasion of lung cancer cells',
+          authors: 'Seongran Cho, Jin-A Choi, Jihye Park, Keunsoo Kang, Young-Ho Ahn*',
+          journal: 'Animal Cells and Systems',
+          citation: '2026; 30(1): 547–557',
+          doi: '10.1080/19768354.2026.2742602',
+          pmid: '42852206',
+          pdfUrl: '',
+          abstract: 'ZEB1 controls the expression of circular RNAs during epithelial-mesenchymal transition. Here we demonstrate that ZEB1 suppresses circDennd1b circularization, relieving sequestration of the oncogenic miR-181 family and promoting lung adenocarcinoma cell migration and invasion.'
+        },
+        {
+          id: 'pub-2026-ijbs',
+          year: 2026,
+          topic: 'TME & CAFs',
+          highlight: false,
+          title: 'Apoptotic Cancer Cell–Primed Cancer-Associated Fibroblasts Suppress Immunosuppressive Macrophages via WISP-1–Integrin α5β3–STAT1 Signaling in Lung Cancer',
+          authors: 'Kyoungmin Yang, Kiyoon Kim, Hee Ja Kim, Jiwon Chae, Ye-Ji Lee, Seoree Kim, Young-Ho Ahn, Jihee Lee Kang',
+          journal: 'International Journal of Biological Sciences',
+          citation: '2026; 22(2): 995–1015',
+          doi: '10.7150/ijbs.119482',
+          pmid: '',
+          pdfUrl: '',
+          abstract: 'Exposure of lung cancer-associated fibroblasts to apoptotic tumor cells activates WISP-1–integrin α5β3–STAT1 signaling, reprogramming immunosuppressive tumor-associated macrophages and suppressing lung tumor progression.'
+        },
+        {
+          id: 'pub-2025-jci',
+          year: 2025,
+          topic: 'EMT & Metastasis',
+          highlight: true,
+          title: 'Hyaluronan network remodeling by ZEB1 and ITIH2 enhances the motility and invasiveness of cancer cells',
+          authors: 'Sieun Lee, Jihye Park, Seongran Cho, Eun Ju Kim, Seohyun Oh, Yujeong Lee, Subin Park, Kijong Kang, Dong Hyeon Shin, Seung-Yoon Ko, Jonathan M. Kurie, Young-Ho Ahn*',
+          journal: 'Journal of Clinical Investigation',
+          citation: '2025; 135(11): e180570',
+          doi: '10.1172/JCI180570',
+          pmid: '40454471',
+          pdfUrl: '',
+          abstract: 'The EMT-inducing transcription factor ZEB1 promotes lung adenocarcinoma metastasis not only via cell-intrinsic programs but also by remodeling the extracellular matrix. ZEB1 transcriptionally represses ITIH2, disrupting heavy-chain cross-linking of hyaluronan (HA) and generating a pro-migratory pericellular HA matrix that enhances CD44-mediated cancer cell motility.'
+        },
+        {
+          id: 'pub-2025-scirep',
+          year: 2025,
+          topic: 'TME & CAFs',
+          highlight: true,
+          title: 'miR-224 activates cancer-associated fibroblasts to enhance lung cancer cell migration and invasion by targeting Akirin1',
+          authors: 'Seohyun Oh, Sieun Lee, Inyoung Cheon, Young-Ho Ahn*',
+          journal: 'Scientific Reports',
+          citation: '2025; 15(1): 3050',
+          doi: '10.1038/s41598-025-87544-8',
+          pmid: '39856235',
+          pdfUrl: '',
+          abstract: 'Cancer-associated fibroblasts (CAFs) are key stromal drivers of lung tumor progression. Through global miRNA expression profiling and co-culture assays, we demonstrate that miR-224 activates normal lung fibroblasts into CAFs by directly downregulating Akirin1.'
+        },
+        {
+          id: 'pub-2025-cancers',
+          year: 2025,
+          topic: 'Therapeutics',
+          highlight: false,
+          title: 'Comprehensive Profiling of Serum Exosomes by a Multi-Omics Approach Reveals Potential Diagnostic Markers for Brain Metastasis in Lung Cancer',
+          authors: 'Jihyun Lim, Minsuk Kang, Young-Ho Ahn, Min-Sun Cho, Jin Hwa Lee, Jihee Lee Kang, Yoon-Hwa Choi',
+          journal: 'Cancers',
+          citation: '2025; 17(12): 1929',
+          doi: '10.3390/cancers17121929',
+          pmid: '',
+          pdfUrl: '',
+          abstract: 'Multi-omics characterization of circulating serum exosomes from lung cancer models identifies distinct protein and RNA signatures associated with brain metastatic tropism.'
+        },
+        {
+          id: 'pub-2025-molcells',
+          year: 2025,
+          topic: 'ncRNA Networks',
+          highlight: false,
+          title: 'MicroRNA-196a increases apoptosis in B cells through downregulation of FOXO1',
+          authors: 'Seulgi Kim, Minkyung Han, Hee Jin Hwang, Young-Ho Ahn, Ho Joon Im, Sang-Hyun Hwang, Kyung-Nam Koh, Nayoung Kim',
+          journal: 'Molecules and Cells',
+          citation: '2025; 48(7): 100223',
+          doi: '10.1016/j.mocell.2025.100223',
+          pmid: '',
+          pdfUrl: '',
+          abstract: 'miR-196a-5p regulates B cell survival and apoptosis by directly targeting FOXO1 transcription factor expression.'
+        },
+        {
+          id: 'pub-2024-mtna',
+          year: 2024,
+          topic: 'TME & CAFs',
+          highlight: true,
+          title: 'miR-200-mediated inactivation of cancer-associated fibroblasts via targeting of NRP2-VEGFR signaling attenuates lung cancer invasion and metastasis',
+          authors: 'Inyoung Cheon, Sieun Lee, Seonyeong Oh, Young-Ho Ahn*',
+          journal: 'Molecular Therapy - Nucleic Acids',
+          citation: '2024; 35(2): 102194',
+          doi: '10.1016/j.omtn.2024.102194',
+          pmid: '38766528',
+          pdfUrl: '',
+          abstract: 'Restoring miR-200 expression in lung cancer-associated fibroblasts suppresses NRP2-VEGFR signaling, inactivating pro-tumorigenic CAFs and attenuating lung cancer cell invasion and metastasis.'
+        },
+        {
+          id: 'pub-2023-cci',
+          year: 2023,
+          topic: 'EMT & Metastasis',
+          highlight: false,
+          title: 'Noggin contributes to brain metastatic colonization of lung cancer cells',
+          authors: 'Jung Eun Lee, Jihye Park, Eun Ju Kim, Yoon Ho Ko, Soon Auck Hong, Seung Ho Yang, Young-Ho Ahn*',
+          journal: 'Cancer Cell International',
+          citation: '2023; 23(1): 299',
+          doi: '10.1186/s12935-023-03155-7',
+          pmid: '38012621',
+          pdfUrl: '',
+          abstract: 'Lung adenocarcinoma cells undergo mesenchymal-to-epithelial transition (MET) during brain metastatic colonization through BMP antagonist Noggin-mediated signaling.'
+        },
+        {
+          id: 'pub-2023-cancers-mirna',
+          year: 2023,
+          topic: 'ncRNA Networks',
+          highlight: false,
+          title: 'MicroRNA Profiling of Fresh Lung Adenocarcinoma and Adjacent Normal Tissues Identifies Potential Prognostic Biomarkers',
+          authors: 'Seo Ree Kim, Sang Hoon Chun, Sieun Lee, Inyoung Cheon, Ji Hyung Hong, Keunsoo Kang, Yoon Ho Ko, Young-Ho Ahn*',
+          journal: 'Cancers',
+          citation: '2023; 15(12): 3154',
+          doi: '10.3390/cancers15123154',
+          pmid: '',
+          pdfUrl: '',
+          abstract: 'Small RNA sequencing of paired fresh human lung adenocarcinoma and matched normal lung tissues reveals clinically relevant prognostic microRNA signatures.'
+        },
+        {
+          id: 'pub-2022-cmi',
+          year: 2022,
+          topic: 'TME & CAFs',
+          highlight: false,
+          title: 'Reprogramming of cancer-associated fibroblasts by apoptotic cancer cells inhibits lung metastasis via Notch1-WISP-1 signaling',
+          authors: 'Hee Ja Kim, Kyungwon Yang, Kiyoon Kim, Ye-Ji Lee, Sieun Lee, Sung Yong Ahn, Young-Ho Ahn, Jihee Lee Kang',
+          journal: 'Cellular & Molecular Immunology',
+          citation: '2022; 19(12): 1373–1391',
+          doi: '10.1038/s41423-022-00930-w',
+          pmid: '36241874',
+          pdfUrl: '',
+          abstract: 'Interaction of lung CAFs with apoptotic lung cancer cells induces Notch1-dependent WISP-1 secretion, suppressing CAF pro-invasive activity and inhibiting lung metastasis.'
+        },
+        {
+          id: 'pub-2022-cancers-caf',
+          year: 2022,
+          topic: 'TME & CAFs',
+          highlight: false,
+          title: 'Identification and Characterization of Cancer-Associated Fibroblast Subpopulations in Lung Adenocarcinoma',
+          authors: 'Daeseung Kim, Jeong Seon Kim, Inyoung Cheon, Seo Ree Kim, Sang Hoon Chun, Jae Jun Kim, Sieun Lee, Jung Sook Yoon, Soon Auck Hong, Hye Sung Won, Keunsoo Kang, Young-Ho Ahn*',
+          journal: 'Cancers',
+          citation: '2022; 14(14): 3486',
+          doi: '10.3390/cancers14143486',
+          pmid: '35884546',
+          pdfUrl: '',
+          abstract: 'Single-cell RNA sequencing of CAFs isolated from human lung adenocarcinomas uncovers distinct myofibroblastic, inflammatory, and antigen-presenting CAF subpopulations and identifies KPNA2 as a functional CAF regulator.'
+        },
+        {
+          id: 'pub-2022-ijms',
+          year: 2022,
+          topic: 'ncRNA Networks',
+          highlight: false,
+          title: 'Long Non-Coding RNAs as Regulators of Interactions between Cancer-Associated Fibroblasts and Cancer Cells in the Tumor Microenvironment',
+          authors: 'Jeong Seon Kim, Inyoung Cheon, Sieun Lee, Young-Ho Ahn*',
+          journal: 'International Journal of Molecular Sciences',
+          citation: '2022; 23(13): 7488',
+          doi: '10.3390/ijms23137488',
+          pmid: '35806493',
+          pdfUrl: '',
+          abstract: 'A comprehensive review examining how long non-coding RNAs (lncRNAs) orchestrate reciprocal signaling between tumor cells and cancer-associated fibroblasts via direct transcriptional regulation and exosomal transfer.'
+        },
+        {
+          id: 'pub-2022-lncnr2f1',
+          year: 2022,
+          topic: 'ncRNA Networks',
+          highlight: false,
+          title: 'ZEB1-regulated lnc-Nr2f1 promotes the migration and invasion of lung adenocarcinoma cells',
+          authors: 'Eun Ju Kim, Jeong Seon Kim, Sieun Lee, Inyoung Cheon, Seo Ree Kim, Yoon Ho Ko, Keunsoo Kang, Xiaochao Tan, Jonathan M. Kurie, Young-Ho Ahn*',
+          journal: 'Cancer Letters',
+          citation: '2022; 533: 215601',
+          doi: '10.1016/j.canlet.2022.215601',
+          pmid: '35176421',
+          pdfUrl: '',
+          abstract: 'Transcriptomic profiling of ZEB1-overexpressing lung adenocarcinoma cells uncovered lnc-Nr2f1 as an EMT-associated long non-coding RNA upregulated by ZEB1 and NR2F1 to promote migration and invasion via TWIST2 regulation.'
+        },
+        {
+          id: 'pub-2022-biomedicines',
+          year: 2022,
+          topic: 'Therapeutics',
+          highlight: false,
+          title: 'Clinical Implications of Circulating Circular RNAs in Lung Cancer',
+          authors: 'Sae Seul Choi, Sae Eun Kim, Seon Young Oh, Young-Ho Ahn*',
+          journal: 'Biomedicines',
+          citation: '2022; 10(4): 871',
+          doi: '10.3390/biomedicines10040871',
+          pmid: '35453621',
+          pdfUrl: '',
+          abstract: 'Review of circulating circular RNAs in plasma and serum exosomes as stable liquid-biopsy biomarkers for lung cancer diagnosis, prognosis, and treatment response monitoring.'
+        },
+        {
+          id: 'pub-2021-mir196a',
+          year: 2021,
+          topic: 'TME & CAFs',
+          highlight: false,
+          title: 'Cancer-associated fibroblasts activated by miR-196a promote the migration and invasion of lung cancer cells',
+          authors: 'Sieun Lee, Ji Hyung Hong, Jeong Seon Kim, Jung Sook Yoon, Sang Hoon Chun, Soon Auck Hong, Eun Ju Kim, Keunsoo Kang, Jihee Lee Kang, Yoon Ho Ko, Young-Ho Ahn*',
+          journal: 'Cancer Letters',
+          citation: '2021; 508: 92–103',
+          doi: '10.1016/j.canlet.2021.03.021',
+          pmid: '33775710',
+          pdfUrl: '',
+          abstract: 'CAF-specific upregulation of miR-196a suppresses ANXA1 and induces CCL2 secretion, activating lung fibroblasts and accelerating lung adenocarcinoma cell migration and invasion in 3D co-culture and in vivo models.'
+        },
+        {
+          id: 'pub-2020-ijms-mirna',
+          year: 2020,
+          topic: 'Therapeutics',
+          highlight: false,
+          title: 'Diagnostic and Therapeutic Implications of microRNAs in Non-Small Cell Lung Cancer',
+          authors: 'Young-Ho Ahn*, Yoon Ho Ko*',
+          journal: 'International Journal of Molecular Sciences',
+          citation: '2020; 21(22): 8782',
+          doi: '10.3390/ijms21228782',
+          pmid: '33233641',
+          pdfUrl: '',
+          abstract: 'Comprehensive overview of oncogenic and tumor-suppressive microRNAs as diagnostic classifiers, prognostic markers, and RNA therapeutic targets in non-small cell lung cancer.'
+        },
+        {
+          id: 'pub-2020-cancers-wx',
+          year: 2020,
+          topic: 'Therapeutics',
+          highlight: false,
+          title: 'Identification of Novel microRNA Prognostic Markers Using Cascaded Wx, a Neural Network-Based Framework, in Lung Adenocarcinoma Patients',
+          authors: 'Jeong Seon Kim, Sang Hoon Chun, Sungsoo Park, Sieun Lee, Sae Eun Kim, Ji Hyung Hong, Keunsoo Kang, Yoon Ho Ko, Young-Ho Ahn*',
+          journal: 'Cancers',
+          citation: '2020; 12(7): 1890',
+          doi: '10.3390/cancers12071890',
+          pmid: '32674274',
+          pdfUrl: '',
+          abstract: 'Application of the neural network-based feature selection framework Cascaded Wx to TCGA lung adenocarcinoma cohorts identifies survival-associated microRNA prognostic signatures.'
+        },
+        {
+          id: 'pub-2019-ijc-qki',
+          year: 2019,
+          topic: 'EMT & Metastasis',
+          highlight: false,
+          title: 'QKI, a miR-200 target gene, suppresses epithelial-to-mesenchymal transition and tumor growth',
+          authors: 'Eunju Kim, Jeong Seon Kim, Sieun Lee, Heejin Lee, Jung-Sook Yoon, Ji Hyung Hong, Sang Hoon Chun, Yoon Ho Ko, Young-Ho Ahn*',
+          journal: 'International Journal of Cancer',
+          citation: '2019; 145(6): 1585–1595',
+          doi: '10.1002/ijc.32372',
+          pmid: '31026342',
+          pdfUrl: '',
+          abstract: 'The RNA-binding protein Quaking (QKI) is directly repressed by miR-200 and functions as a feedback regulator that suppresses epithelial-to-mesenchymal transition and lung tumor growth.'
+        },
+        {
+          id: 'pub-2019-emm',
+          year: 2019,
+          topic: 'EMT & Metastasis',
+          highlight: false,
+          title: 'Map2k4 Functions as a Tumor Suppressor in Lung Adenocarcinoma and Inhibits Tumor Cell Invasion by Decreasing Peroxisome Proliferator-Activated Receptor γ2',
+          authors: 'Seongran Cho, Eun Ju Kim, Jeong Seon Kim, Sieun Lee, Jonathan M. Kurie, Young-Ho Ahn*',
+          journal: 'Experimental & Molecular Medicine',
+          citation: '2019; 51(1): 1–10',
+          doi: '10.1038/s12276-018-0196-9',
+          pmid: '',
+          pdfUrl: '',
+          abstract: 'Loss of Map2k4 enhances PPARγ2 expression and promotes invasive progression in Kras/Trp53-mutant lung adenocarcinoma.'
+        },
+        {
+          id: 'pub-2016-mcr',
+          year: 2016,
+          topic: 'EMT & Metastasis',
+          highlight: false,
+          title: 'The Notch ligand Jagged2 promotes lung adenocarcinoma metastasis through a miR-200–dependent pathway in mice',
+          authors: 'Yanan Yang, Young-Ho Ahn, Don L. Gibbons, Yiqun Zang, Wei Lin, Neus Thilaganathan, et al., Jonathan M. Kurie',
+          journal: 'Molecular Cancer Research',
+          citation: '2016; 14(3): 287–295',
+          doi: '10.1158/1541-7786.MCR-15-0345',
+          pmid: '',
+          pdfUrl: '',
+          abstract: 'Jagged2 suppresses miR-200 family expression and promotes epithelial-mesenchymal transition and metastatic dissemination in lung adenocarcinoma.'
+        },
+        {
+          id: 'pub-2016-pnas',
+          year: 2016,
+          topic: 'EMT & Metastasis',
+          highlight: false,
+          title: 'Musashi-2 (MSI2) supports TGF-β signaling and inhibits claudins to promote non-small cell lung cancer (NSCLC) metastasis',
+          authors: 'Alexander E. Kudinov, Alexander Deneka, Anna S. Nikonova, T. N. Beck, Young-Ho Ahn, X. Liu, et al., Erica A. Golemis',
+          journal: 'Proceedings of the National Academy of Sciences (PNAS)',
+          citation: '2016; 113(25): 6955–6960',
+          doi: '10.1073/pnas.1513616113',
+          pmid: '',
+          pdfUrl: '',
+          abstract: 'The RNA-binding protein Musashi-2 promotes NSCLC invasion and metastasis by sustaining TGF-β receptor signaling and repressing epithelial tight-junction claudins.'
+        },
+        {
+          id: 'pub-2014-jci',
+          year: 2014,
+          topic: 'Therapeutics',
+          highlight: false,
+          title: 'ZEB1 sensitizes lung adenocarcinoma to metastasis suppression by PI3K antagonism',
+          authors: 'Yanan Yang, Young-Ho Ahn, Yiqun Chen, Xiaochao Tan, L. Guo, Don L. Gibbons, C. Ungewiss, et al., Jonathan M. Kurie',
+          journal: 'Journal of Clinical Investigation',
+          citation: '2014; 124(6): 2696–2708',
+          doi: '10.1172/JCI72171',
+          pmid: '',
+          pdfUrl: '',
+          abstract: 'ZEB1 derepresses miR-200/miR-183 targets to activate PI3K signaling via an EGFR/ERBB2 autocrine loop, sensitizing mesenchymal lung adenocarcinoma cells to PI3K-targeted anti-metastatic therapy.'
+        },
+        {
+          id: 'pub-2013-cancerres',
+          year: 2013,
+          topic: 'TME & CAFs',
+          highlight: false,
+          title: 'CXCR2 expression in tumor cells is a poor prognostic factor and promotes invasion and metastasis in lung adenocarcinoma',
+          authors: 'Pierre Saintigny, Erminia Massarelli, Steven Lin, Young-Ho Ahn, Y. Chen, S. Goswami, et al., Jonathan M. Kurie',
+          journal: 'Cancer Research',
+          citation: '2013; 73(2): 571–582',
+          doi: '10.1158/0008-5472.CAN-12-0263',
+          pmid: '23204236',
+          pdfUrl: '',
+          abstract: 'Activation of the CXCR2 chemokine axis in smoking-related lung adenocarcinoma promotes tumor cell invasion and metastatic progression and predicts poor clinical outcome.'
+        },
+        {
+          id: 'pub-2012-jci',
+          year: 2012,
+          topic: 'EMT & Metastasis',
+          highlight: false,
+          title: 'ZEB1 drives prometastatic actin cytoskeletal remodeling by downregulating miR-34a expression',
+          authors: 'Young-Ho Ahn, Don L. Gibbons, Deepavali Chakravarti, Chad J. Creighton, Zhaohui H. Rizvi, H. P. Adams, et al., Jonathan M. Kurie',
+          journal: 'Journal of Clinical Investigation',
+          citation: '2012; 122(9): 3170–3183',
+          doi: '10.1172/JCI63608',
+          pmid: '22850877',
+          pdfUrl: '',
+          abstract: 'Foundational work demonstrating that ZEB1 represses miR-34a to derepress Arhgap1 and Cdc42-dependent actin cytoskeletal remodeling, enabling lung adenocarcinoma cells to acquire invasive and metastatic competence.'
+        }
+      ],
+
+      // GALLERY / BOARD: Complete 7-item Archive (yhahn2.wixsite.com/ewha/board)
+      galleryItems: [
+        {
+          id: 'gal-1',
+          category: 'Microscopy',
+          date: '2023.07.11',
+          originalFilename: '화면 캡처 2023-07-11 165012.png',
+          title: '화면 캡처 2023-07-11 165012.png',
+          caption: '3D Co-Culture & Confocal Fluorescence Imaging capture of lung adenocarcinoma and cancer-associated fibroblast dynamics.',
+          visualType: 'coculture3d',
+          imageUrl: ''
+        },
+        {
+          id: 'gal-2',
+          category: 'Conferences',
+          date: '2023.06',
+          originalFilename: 'Scan.jpg',
+          title: 'Scan.jpg',
+          caption: 'Symposium Poster & Research Document Scan Archive from the Laboratory of Molecular Oncology.',
+          visualType: 'conference',
+          imageUrl: ''
+        },
+        {
+          id: 'gal-3',
+          category: 'Lab Events',
+          date: '2023.06',
+          originalFilename: 'collage.jpg',
+          title: 'collage.jpg',
+          caption: 'Laboratory Activities, Seminars & Research Milestones Collage at Ewha Womans University College of Medicine.',
+          visualType: 'celebration',
+          imageUrl: ''
+        },
+        {
+          id: 'gal-4',
+          category: 'Lab Events',
+          date: '2023.05.16',
+          originalFilename: 'KakaoTalk_20230516_085708576.jpg',
+          title: 'KakaoTalk_20230516_085708576.jpg',
+          caption: 'Spring 2023 Lab Members Gathering at Ewha Womans University Magok Campus (May 16, 2023).',
+          visualType: 'graduation',
+          imageUrl: ''
+        },
+        {
+          id: 'gal-5',
+          category: 'Lab Events',
+          date: '2023.05.09',
+          originalFilename: 'KakaoTalk_20230509_100035706.jpg',
+          title: 'KakaoTalk_20230509_100035706.jpg',
+          caption: 'Prof. Young-Ho Ahn and Graduate Researchers Group Photo (May 9, 2023).',
+          visualType: 'retreat',
+          imageUrl: ''
+        },
+        {
+          id: 'gal-6',
+          category: 'Conferences',
+          date: '2023',
+          originalFilename: 'FRRF.jpg',
+          title: 'FRRF.jpg',
+          caption: 'Ewha Womans University College of Medicine Faculty Research Retreat & Forum (FRRF) — Session I.',
+          visualType: 'conference',
+          imageUrl: ''
+        },
+        {
+          id: 'gal-7',
+          category: 'Conferences',
+          date: '2023',
+          originalFilename: 'FRRF1.jpg',
+          title: 'FRRF1.jpg',
+          caption: 'Ewha Womans University College of Medicine Faculty Research Retreat & Forum (FRRF) — Session II.',
+          visualType: 'retreat',
+          imageUrl: ''
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE INITIALIZATION
+    // =========================================================================
+    let LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
+    let firebaseDb = null;
+    let firebaseAuth = null;
+
+    const state = {
+      activePage: 'HOME',
+      slideIndex: 0,
+      isAdmin: false,
+      pubYearFilter: 'All',
+      pubTopicFilter: 'All',
+      pubSearchQuery: '',
+      expandedAbstracts: {},
+      galleryFilter: 'All'
+    };
+
+    function loadInitialData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          LAB_DATA = Object.assign({}, DEFAULT_LAB_DATA, parsed);
+        }
+      } catch (err) {
+        console.warn('Local cache load skipped:', err);
+      }
+
+      try {
+        const savedFb = localStorage.getItem(FIREBASE_CFG_KEY);
+        if (savedFb) {
+          const cfg = JSON.parse(savedFb);
+          initFirebaseConnection(cfg, true);
+        }
+      } catch (err) {
+        console.warn('Firebase config check skipped:', err);
+      }
+    }
+
+    function persistLabData(toastText) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(LAB_DATA));
+      } catch (err) {
+        console.error('LocalStorage save error:', err);
+        showToast('Browser cache full; use Google Drive Share Links for unlimited photos.');
+      }
+
+      if (firebaseDb) {
+        // Store lightweight JSON (Google Drive URLs + text) and split any local base64 images
+        const mediaMap = {};
+        const lightweightData = JSON.parse(JSON.stringify(LAB_DATA));
+
+        const extractMedia = (list, prefix) => {
+          (list || []).forEach((item, i) => {
+            const key = item.id || (prefix + '-' + i);
+            if (item.imageUrl && item.imageUrl.startsWith('data:image/')) {
+              mediaMap[key] = item.imageUrl;
+              item.imageUrl = '__MEDIA_REF__:' + key;
+            }
+            if (item.photoUrl && item.photoUrl.startsWith('data:image/')) {
+              mediaMap[key] = item.photoUrl;
+              item.photoUrl = '__MEDIA_REF__:' + key;
+            }
+          });
+        };
+
+        extractMedia(lightweightData.heroSlides, 'slide');
+        extractMedia(lightweightData.currentMembers, 'mem');
+        extractMedia(lightweightData.galleryItems, 'gal');
+        if (lightweightData.pi && lightweightData.pi.photoUrl && lightweightData.pi.photoUrl.startsWith('data:image/')) {
+          mediaMap['pi-photo'] = lightweightData.pi.photoUrl;
+          lightweightData.pi.photoUrl = '__MEDIA_REF__:pi-photo';
+        }
+
+        const batch = firebaseDb.batch();
+        const mainRef = firebaseDb.collection('ewha_lab_cms').doc('site_data');
+        batch.set(mainRef, { payload: JSON.stringify(lightweightData), updatedAt: new Date().toISOString() });
+
+        Object.keys(mediaMap).forEach((mediaKey) => {
+          const mRef = firebaseDb.collection('ewha_lab_media').doc(mediaKey);
+          batch.set(mRef, { dataUrl: mediaMap[mediaKey], updatedAt: new Date().toISOString() });
+        });
+
+        batch.commit().catch((e) => console.warn('Firestore sync warning:', e));
+      }
+
+      if (toastText) {
+        showToast(toastText);
+      }
+    }
+
+    function initFirebaseConnection(configObj, silent) {
+      try {
+        if (!window.firebase) {
+          if (!silent) showToast('Firebase SDK not loaded.');
+          return false;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(configObj);
+        }
+        firebaseDb = firebase.firestore();
+        firebaseAuth = firebase.auth();
+
+        const badge = document.getElementById('cloud-sync-badge');
+        if (badge) {
+          badge.textContent = 'DB: Firebase Synced';
+          badge.className = 'px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-700';
+        }
+
+        firebaseDb
+          .collection('ewha_lab_cms')
+          .doc('site_data')
+          .get()
+          .then(async (doc) => {
+            if (doc.exists && doc.data() && doc.data().payload) {
+              const cloudData = JSON.parse(doc.data().payload);
+              const mediaSnap = await firebaseDb.collection('ewha_lab_media').get();
+              const mediaLookup = {};
+              mediaSnap.forEach((mDoc) => {
+                if (mDoc.data() && mDoc.data().dataUrl) {
+                  mediaLookup[mDoc.id] = mDoc.data().dataUrl;
+                }
+              });
+
+              const restoreMedia = (list) => {
+                (list || []).forEach((item) => {
+                  if (item.imageUrl && item.imageUrl.startsWith('__MEDIA_REF__:')) {
+                    const k = item.imageUrl.replace('__MEDIA_REF__:', '');
+                    item.imageUrl = mediaLookup[k] || '';
+                  }
+                  if (item.photoUrl && item.photoUrl.startsWith('__MEDIA_REF__:')) {
+                    const k = item.photoUrl.replace('__MEDIA_REF__:', '');
+                    item.photoUrl = mediaLookup[k] || '';
+                  }
+                });
+              };
+
+              restoreMedia(cloudData.heroSlides);
+              restoreMedia(cloudData.currentMembers);
+              restoreMedia(cloudData.galleryItems);
+              if (cloudData.pi && cloudData.pi.photoUrl && cloudData.pi.photoUrl.startsWith('__MEDIA_REF__:')) {
+                const k = cloudData.pi.photoUrl.replace('__MEDIA_REF__:', '');
+                cloudData.pi.photoUrl = mediaLookup[k] || '';
+              }
+
+              LAB_DATA = Object.assign({}, DEFAULT_LAB_DATA, cloudData);
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(LAB_DATA));
+              } catch (e) {}
+              renderCurrentPage();
+              if (!silent) showToast('Synced latest lab data from Firebase DB.');
+            } else if (!silent) {
+              persistLabData('Connected to Firebase DB & uploaded initial data.');
+            }
+          })
+          .catch((err) => {
+            console.warn('Firestore fetch error:', err);
+            if (!silent) showToast('Firebase connected (verify Firestore rules if sync failed).');
+          });
+
+        return true;
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        if (!silent) showToast('Invalid Firebase configuration JSON.');
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 3. GOOGLE DRIVE URL CONVERTER & UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function extractGoogleDriveFileId(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return '';
+      // Matches /file/d/FILE_ID/...
+      const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch && fileMatch[1]) return fileMatch[1];
+      // Matches ?id=FILE_ID or &id=FILE_ID
+      const idParamMatch = url.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?.*id=([a-zA-Z0-9_-]+)/);
+      if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
+      // Matches lh3.googleusercontent.com/d/FILE_ID
+      const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+      if (lh3Match && lh3Match[1]) return lh3Match[1];
+      return '';
+    }
+
+    function normalizeImageUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return '';
+      const driveId = extractGoogleDriveFileId(url);
+      if (driveId) {
+        return 'https://lh3.googleusercontent.com/d/' + driveId;
+      }
+      return url;
+    }
+
+    function normalizePdfUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return '';
+      const driveId = extractGoogleDriveFileId(url);
+      if (driveId) {
+        return 'https://drive.google.com/file/d/' + driveId + '/view';
+      }
+      return url;
+    }
+
+    function handleDriveImgError(imgEl) {
+      if (!imgEl) return;
+      const src = imgEl.getAttribute('src') || '';
+      const driveId = extractGoogleDriveFileId(src);
+      const triedFallback = imgEl.getAttribute('data-fallback-tried');
+      if (driveId && !triedFallback) {
+        imgEl.setAttribute('data-fallback-tried', '1');
+        imgEl.src = 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w1600';
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = 'https://placehold.co/800x500/00462A/EBF5F0?text=Set+Google+Drive+Share+to+Anyone+with+Link';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const label = document.getElementById('toast-message');
+      if (!banner || !label) return;
+      label.textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    function openModal(htmlContent, maxWidthClass) {
+      const overlay = document.getElementById('universal-modal');
+      const card = document.getElementById('universal-modal-card');
+      if (!overlay || !card) return;
+      card.className = 'bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ' + (maxWidthClass || 'max-w-2xl') + ' max-h-[90vh] overflow-y-auto p-6 relative';
+      card.innerHTML = htmlContent;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('universal-modal');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === 'universal-modal') {
+        closeModal();
+      }
+    }
+
+    function copyTextToClipboard(text, label) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast((label || 'Text') + ' copied to clipboard.');
+      } catch (err) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function processImageFileInput(inputEl, callback) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 1200;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          callback(compressedDataUrl, file.name);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 4. SCIENTIFIC SVG ILLUSTRATIONS (Fallback before Google Drive link attached)
+    // =========================================================================
+    function renderScientificIllustration(type, labelText) {
+      const safeLabel = escapeHtml(labelText || '');
+      const palettes = {
+        coculture3d: { bg1: '#022c22', bg2: '#064e3b', c1: '#34d399', c2: '#fb7185', tag: '3D Co-Culture Confocal' },
+        hyaluronan: { bg1: '#0f172a', bg2: '#1e3a8a', c1: '#38bdf8', c2: '#a7f3d0', tag: 'ECM / Hyaluronan Network' },
+        pathway: { bg1: '#1e1b4b', bg2: '#312e81', c1: '#818cf8', c2: '#34d399', tag: 'ZEB1 / ncRNA Circuitry' },
+        mirna: { bg1: '#172554', bg2: '#065f46', c1: '#2dd4bf', c2: '#f472b6', tag: 'miRNA–CAF Axis' },
+        scrna: { bg1: '#090d16', bg2: '#1e293b', c1: '#22d3ee', c2: '#facc15', tag: 'scRNA-seq UMAP Atlas' },
+        metastasis: { bg1: '#1f2937', bg2: '#064e3b', c1: '#10b981', c2: '#f87171', tag: 'In Vivo Metastasis Model' },
+        aibiomarker: { bg1: '#0f172a', bg2: '#00462A', c1: '#6ee7b7', c2: '#60a5fa', tag: 'Multi-Omics & AI Biomarkers' },
+        conference: { bg1: '#00321E', bg2: '#065f46', c1: '#a7f3d0', c2: '#fcd34d', tag: 'Academic Symposium & Poster' },
+        celebration: { bg1: '#064e3b', bg2: '#0f766e', c1: '#6ee7b7', c2: '#fde68a', tag: 'Lab Milestones & Collage' },
+        graduation: { bg1: '#1e293b', bg2: '#00462A', c1: '#34d399', c2: '#93c5fd', tag: 'Ewha Magok Lab Gathering' },
+        retreat: { bg1: '#00462A', bg2: '#1e3a8a', c1: '#6ee7b7', c2: '#fde047', tag: 'Research Forum & Team' }
+      };
+      const p = palettes[type] || palettes.coculture3d;
+
+      return `
+        <div class="w-full h-full relative flex flex-col justify-between p-4 select-none" style="background: linear-gradient(135deg, ${p.bg1} 0%, ${p.bg2} 100%);">
+          <svg class="absolute inset-0 w-full h-full opacity-35" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="glow-${type}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="${p.bg1}" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="130" cy="115" r="78" fill="url(#glow-${type})" />
+            <circle cx="275" cy="125" r="64" fill="${p.c2}" fill-opacity="0.22" />
+            <g stroke="${p.c1}" stroke-width="1.4" fill="none" opacity="0.75">
+              <path d="M40,170 Q120,60 210,130 T370,85" />
+              <path d="M30,95 Q150,190 250,90 T380,155" stroke="${p.c2}" />
+            </g>
+            <g fill="${p.c1}">
+              <circle cx="130" cy="115" r="7" />
+              <circle cx="152" cy="96" r="4.5" />
+              <circle cx="112" cy="134" r="5" />
+              <circle cx="164" cy="130" r="3.5" />
+            </g>
+            <g fill="${p.c2}">
+              <circle cx="268" cy="118" r="6" />
+              <circle cx="290" cy="136" r="4.5" />
+              <circle cx="248" cy="138" r="4" />
+            </g>
+          </svg>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white backdrop-blur-xs border border-white/20">
+              ${p.tag}
+            </span>
+            <span class="text-[11px] text-white/75 font-mono">Click to Zoom</span>
+          </div>
+          <div class="relative z-10">
+            <div class="text-white font-serif font-bold text-sm sm:text-base drop-shadow-xs truncate">
+              ${safeLabel}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & ROUTING
+    // =========================================================================
+    function navigateTo(pageName) {
+      state.activePage = pageName;
+      updateNavButtons();
+      renderCurrentPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavButtons() {
+      const buttons = document.querySelectorAll('.nav-btn');
+      buttons.forEach((btn) => {
+        const target = btn.getAttribute('data-nav');
+        if (target === state.activePage) {
+          btn.classList.add('bg-ewha-green', 'text-white', 'shadow-xs');
+          btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('bg-ewha-green', 'text-white', 'shadow-xs');
+          btn.classList.add('text-slate-700', 'hover:bg-slate-100');
+        }
+      });
+    }
+
+    function toggleMobileMenu(forceState) {
+      const drawer = document.getElementById('mobile-menu-drawer');
+      if (!drawer) return;
+      if (typeof forceState === 'boolean') {
+        drawer.classList.toggle('hidden', !forceState);
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+    }
+
+    function renderCurrentPage() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      switch (state.activePage) {
+        case 'PI':
+          container.innerHTML = renderPiPage();
+          break;
+        case 'Researchers':
+          container.innerHTML = renderResearchersPage();
+          break;
+        case 'PUBLICATION':
+          container.innerHTML = renderPublicationPage();
+          break;
+        case 'GALLERY':
+          container.innerHTML = renderGalleryPage();
+          break;
+        case 'HOME':
+        default:
+          container.innerHTML = renderHomePage();
+          bindHeroSwipeEvents();
+          break;
+      }
+    }
+
+    // =========================================================================
+    // 6. PAGE 1: HOME
+    // =========================================================================
+    function renderHomePage() {
+      const slides = LAB_DATA.heroSlides || [];
+      if (state.slideIndex >= slides.length) state.slideIndex = 0;
+      const currentSlide = slides[state.slideIndex] || slides[0];
+      const featuredPubs = (LAB_DATA.publications || []).filter((p) => p.highlight).slice(0, 4);
+
+      return `
+        <div class="page-fade">
+          <!-- Hero Welcome & Interactive 7-Slide Viewer -->
+          <section class="bg-gradient-to-b from-ewha-light/70 via-white to-slate-50 border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Left: Lab Introduction -->
+                <div class="lg:col-span-5 space-y-5">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ewha-light border border-ewha-emerald/25 text-ewha-green text-xs font-bold tracking-wide uppercase">
+                    <span class="w-2 h-2 rounded-full bg-ewha-emerald"></span>
+                    Ewha Womans University College of Medicine
+                  </div>
+                  <h1 class="font-serif text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-900 leading-tight">
+                    Welcome to<br />
+                    <span class="text-ewha-green">Laboratory of Molecular Oncology</span>
+                  </h1>
+                  <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Directed by <strong>Prof. Young-Ho Ahn, PhD</strong> in the Department of Molecular Medicine, our laboratory investigates the molecular mechanisms driving lung cancer metastasis, epithelial-mesenchymal transition (EMT), non-coding RNA networks, and tumor–stroma interactions.
+                  </p>
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button type="button" onclick="navigateTo('PUBLICATION')" class="px-5 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-sm font-semibold shadow-xs transition">
+                      Explore Publications (${LAB_DATA.publications.length})
+                    </button>
+                    <button type="button" onclick="navigateTo('PI')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-sm font-semibold transition">
+                      Meet the PI
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right: 7-Slide Interactive Showcase -->
+                <div class="lg:col-span-7">
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+                    <div id="hero-slide-viewport" onclick="openSlideZoomModal(${state.slideIndex})" class="aspect-16/10 bg-slate-900 relative overflow-hidden cursor-zoom-in group">
+                      ${currentSlide.imageUrl
+                        ? `<img src="${escapeHtml(currentSlide.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(currentSlide.title)}" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300" />`
+                        : renderScientificIllustration(currentSlide.visualType, currentSlide.title)
+                      }
+                      <div class="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-xs font-mono font-bold border border-white/15">
+                        ${state.slideIndex + 1} / ${slides.length}
+                      </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 bg-white">
+                      <div class="flex items-start justify-between gap-4">
+                        <div>
+                          <div class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">
+                            ${escapeHtml(currentSlide.title)}
+                          </div>
+                          <h2 class="font-serif font-bold text-base sm:text-lg text-slate-900 mt-0.5">
+                            ${escapeHtml(currentSlide.subtitle)}
+                          </h2>
+                          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                            ${escapeHtml(currentSlide.caption)}
+                          </p>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button type="button" onclick="changeHeroSlide(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition" aria-label="Previous slide">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                          </button>
+                          <button type="button" onclick="changeHeroSlide(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition" aria-label="Next slide">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Slide Dots & Admin Slide Controls -->
+                      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                          ${slides.map((_, idx) => `
+                            <button type="button" onclick="setHeroSlide(${idx})" class="h-2 rounded-full transition-all ${idx === state.slideIndex ? 'w-6 bg-ewha-green' : 'w-2 bg-slate-300 hover:bg-slate-400'}" aria-label="Slide ${idx + 1}"></button>
+                          `).join('')}
+                        </div>
+
+                        ${state.isAdmin ? `
+                          <div class="flex items-center gap-1.5 text-xs">
+                            <button type="button" onclick="openSlideEditorModal(-1)" class="px-2.5 py-1 rounded-lg bg-ewha-green text-white font-semibold">+ Add Slide</button>
+                            <button type="button" onclick="openSlideEditorModal(${state.slideIndex})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Edit Slide</button>
+                            ${slides.length > 1 ? `<button type="button" onclick="deleteHeroSlide(${state.slideIndex})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Delete</button>` : ''}
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4 Core Research Pillars -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Research Focus</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Research</h2>
+              </div>
+              <p class="text-sm text-slate-500 max-w-xl">
+                Dissecting molecular mechanisms of lung tumor progression, EMT plasticity, non-coding RNAs, and tumor microenvironment remodeling.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${(LAB_DATA.researchAreas || []).map((area, idx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-ewha-emerald/40 transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-2.5 py-1 rounded-lg bg-ewha-light text-ewha-green text-xs font-bold">
+                        ${escapeHtml(area.badge)}
+                      </span>
+                      ${state.isAdmin ? `
+                        <button type="button" onclick="openResearchAreaEditor(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold">
+                          Edit Topic
+                        </button>
+                      ` : ''}
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-slate-900 mb-2.5">
+                      ${escapeHtml(area.title)}
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                      ${escapeHtml(area.description)}
+                    </p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Selected Recent Publications Highlight -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Recent Highlights</span>
+                  <h2 class="font-serif text-2xl font-extrabold text-slate-900 mt-0.5">Selected Publications</h2>
+                </div>
+                <button type="button" onclick="navigateTo('PUBLICATION')" class="text-sm font-semibold text-ewha-green hover:text-ewha-emerald flex items-center gap-1">
+                  <span>View All ${LAB_DATA.publications.length} Publications</span>
+                  <span>→</span>
+                </button>
+              </div>
+
+              <div class="divide-y divide-slate-100">
+                ${featuredPubs.map((pub) => `
+                  <div class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-2 py-0.5 rounded-md bg-ewha-green text-white font-bold">${pub.year}</span>
+                        <span class="font-bold text-ewha-emerald">${escapeHtml(pub.journal)}</span>
+                        <span class="text-slate-400">·</span>
+                        <span class="text-slate-500">${escapeHtml(pub.citation)}</span>
+                      </div>
+                      <h3 class="font-semibold text-slate-900 text-sm sm:text-base leading-snug">
+                        ${escapeHtml(pub.title)}
+                      </h3>
+                      <p class="text-xs text-slate-500">${escapeHtml(pub.authors)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+                      ${pub.doi ? `
+                        <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-light text-slate-700 hover:text-ewha-green text-xs font-semibold transition">
+                          DOI ↗
+                        </a>
+                      ` : ''}
+                      ${pub.pdfUrl ? `
+                        <a href="${escapeHtml(pub.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition">
+                          PDF ↗
+                        </a>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function changeHeroSlide(delta) {
+      const len = LAB_DATA.heroSlides.length;
+      if (!len) return;
+      state.slideIndex = (state.slideIndex + delta + len) % len;
+      renderCurrentPage();
+    }
+
+    function setHeroSlide(idx) {
+      state.slideIndex = idx;
+      renderCurrentPage();
+    }
+
+    function bindHeroSwipeEvents() {
+      const el = document.getElementById('hero-slide-viewport');
+      if (!el) return;
+      let startX = 0;
+      el.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 40) {
+          changeHeroSlide(diff < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // 7. PAGE 2: PI (Based on yhahn2.wixsite.com/ewha/pi)
+    // =========================================================================
+    function renderPiPage() {
+      const pi = LAB_DATA.pi;
+      return `
+        <div class="page-fade max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Principal Investigator</span>
+              <h1 class="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">${escapeHtml(pi.name)}</h1>
+            </div>
+            ${state.isAdmin ? `
+              <button type="button" onclick="openPiEditorModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs">
+                [Edit PI Profile]
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Column: Profile Card & Contact -->
+            <div class="lg:col-span-4 space-y-6">
+              <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                <div class="aspect-4/3 bg-gradient-to-br from-ewha-green to-ewha-dark relative flex items-center justify-center overflow-hidden">
+                  ${pi.photoUrl
+                    ? `<img src="${escapeHtml(pi.photoUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(pi.name)}" class="w-full h-full object-cover" />`
+                    : `
+                      <div class="text-center p-6 text-white">
+                        <div class="w-20 h-20 rounded-2xl bg-white/15 border border-white/25 mx-auto flex items-center justify-center font-serif text-3xl font-bold mb-3">
+                          YHA
+                        </div>
+                        <div class="font-serif font-bold text-lg">${escapeHtml(pi.name)}</div>
+                        <div class="text-xs text-emerald-200 mt-0.5">${escapeHtml(pi.title)}</div>
+                      </div>
+                    `
+                  }
+                </div>
+                <div class="p-6 space-y-4 text-sm">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Affiliation</div>
+                    <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(pi.institution)}</div>
+                    <div class="text-slate-600 text-xs mt-0.5">Department of Molecular Medicine</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Address</div>
+                    <p class="text-slate-700 text-xs leading-relaxed mt-0.5">${escapeHtml(pi.address)}</p>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">E-mail</div>
+                    <div class="flex items-center justify-between gap-2 mt-0.5">
+                      <a href="mailto:${escapeHtml(pi.email)}" class="text-ewha-green font-semibold hover:underline">${escapeHtml(pi.email)}</a>
+                      <button type="button" onclick="copyTextToClipboard('${escapeHtml(pi.email)}', 'Email')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">
+                        Copy
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Phone</div>
+                    <div class="text-xs text-slate-700 mt-0.5 space-y-0.5">
+                      <div>Office: <strong>${escapeHtml(pi.phoneOffice)}</strong></div>
+                      <div>Lab: <strong>${escapeHtml(pi.phoneLab)}</strong></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Research Interests -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                <h2 class="font-serif text-lg font-bold text-slate-900 mb-3">Research Interests</h2>
+                <div class="flex flex-wrap gap-2">
+                  ${(pi.researchInterests || []).map((tag) => `
+                    <span class="px-3 py-1.5 rounded-xl bg-ewha-light text-ewha-green text-xs font-semibold border border-ewha-emerald/20">
+                      ${escapeHtml(tag)}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Work Experience & Education -->
+            <div class="lg:col-span-8 space-y-8">
+              <!-- Work Experience -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 pb-4 mb-6 border-b border-slate-100">
+                  Work Experience
+                </h2>
+                <div class="space-y-6">
+                  ${(pi.workExperience || []).map((exp) => `
+                    <div class="relative pl-5 border-l-2 border-ewha-emerald">
+                      <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">${escapeHtml(exp.period)}</span>
+                      <h3 class="font-bold text-base text-slate-900 mt-0.5">${escapeHtml(exp.role)}</h3>
+                      <p class="text-sm text-slate-700 mt-0.5">${escapeHtml(exp.organization)}</p>
+                      ${exp.detail ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(exp.detail)}</p>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Education -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 pb-4 mb-6 border-b border-slate-100">
+                  Education
+                </h2>
+                <div class="space-y-6">
+                  ${(pi.education || []).map((edu) => `
+                    <div class="relative pl-5 border-l-2 border-slate-300">
+                      <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${escapeHtml(edu.period)}</span>
+                      <h3 class="font-bold text-base text-slate-900 mt-0.5">${escapeHtml(edu.degree)}</h3>
+                      <p class="text-sm font-medium text-ewha-green mt-0.5">${escapeHtml(edu.institution)}</p>
+                      ${edu.thesis ? `<p class="text-xs text-slate-600 mt-1 italic">${escapeHtml(edu.thesis)}</p>` : ''}
+                      ${edu.advisor ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(edu.advisor)}</p>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. PAGE 3: RESEARCHERS (Based on yhahn2.wixsite.com/ewha/researchers)
+    // =========================================================================
+    function renderResearchersPage() {
+      return `
+        <div class="page-fade max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+          <!-- Header -->
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Lab Members</span>
+              <h1 class="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Researchers</h1>
+              <p class="text-sm sm:text-base text-slate-600 mt-2">
+                Graduate researchers and alumni of the Laboratory of Molecular Oncology at Ewha Womans University.
+              </p>
+            </div>
+            ${state.isAdmin ? `
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openMemberEditorModal(-1)" class="px-4 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs">
+                  [+ Add Member]
+                </button>
+                <button type="button" onclick="openAlumniEditorModal(-1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-xs">
+                  [+ Add Alumni]
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Combined MS-PhD Students -->
+          <section>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-ewha-green"></span>
+              <span>Combined MS-PhD Students</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${(LAB_DATA.currentMembers || []).map((member, idx) => {
+                const initials = member.name
+                  .split(' ')
+                  .map((n) => n[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase();
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                      <div class="aspect-square bg-gradient-to-br from-ewha-light to-slate-100 flex items-center justify-center relative overflow-hidden">
+                        ${member.photoUrl
+                          ? `<img src="${escapeHtml(member.photoUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(member.name)}" class="w-full h-full object-cover" />`
+                          : `
+                            <div class="w-20 h-20 rounded-2xl bg-ewha-green text-white font-serif font-bold text-2xl flex items-center justify-center shadow-sm">
+                              ${escapeHtml(initials)}
+                            </div>
+                          `
+                        }
+                      </div>
+                      <div class="p-5">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-ewha-light text-ewha-green text-xs font-bold mb-2">
+                          ${escapeHtml(member.role)}
+                        </span>
+                        <h3 class="font-serif text-lg font-bold text-slate-900">${escapeHtml(member.name)}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(member.email)}</p>
+                        <p class="text-xs text-slate-600 mt-3 leading-relaxed">${escapeHtml(member.focus)}</p>
+                      </div>
+                    </div>
+
+                    ${state.isAdmin ? `
+                      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 text-xs">
+                        <button type="button" onclick="openMemberEditorModal(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">Edit</button>
+                        <button type="button" onclick="deleteCurrentMember(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Delete</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Old Members (Alumni) -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <span>Old Members (Alumni)</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${(LAB_DATA.alumniMembers || []).map((alum, idx) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-ewha-emerald uppercase tracking-wide">${escapeHtml(alum.degree)}</div>
+                    <div class="font-serif font-bold text-base text-slate-900 mt-1">${escapeHtml(alum.name)}</div>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(alum.affiliation)}</p>
+                  </div>
+                  ${state.isAdmin ? `
+                    <div class="mt-3 pt-2 border-t border-slate-200 flex justify-end gap-2 text-xs">
+                      <button type="button" onclick="openAlumniEditorModal(${idx})" class="text-amber-700 font-semibold hover:underline">Edit</button>
+                      <button type="button" onclick="deleteAlumniMember(${idx})" class="text-rose-700 font-semibold hover:underline">Delete</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Recruitment Banner -->
+          <section class="rounded-2xl bg-gradient-to-r from-ewha-green to-ewha-dark text-white p-6 sm:p-8 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+              <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">Join Our Laboratory</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold">Open Positions for Graduate Students &amp; Postdoctoral Fellows</h3>
+              <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                Motivated candidates interested in lung cancer metastasis, EMT biology, non-coding RNAs, and tumor microenvironment research are encouraged to contact Prof. Young-Ho Ahn with a CV.
+              </p>
+            </div>
+            <a href="mailto:yahn@ewha.ac.kr" class="shrink-0 px-5 py-3 rounded-xl bg-white text-ewha-green hover:bg-emerald-50 font-bold text-sm shadow-xs transition text-center">
+              Contact yahn@ewha.ac.kr
+            </a>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. PAGE 4: PUBLICATION (All 24 Publications + Google Drive PDF Links)
+    // =========================================================================
+    function renderPublicationPage() {
+      const allPubs = LAB_DATA.publications || [];
+      const years = ['All', ...Array.from(new Set(allPubs.map((p) => String(p.year)))).sort((a, b) => Number(b) - Number(a))];
+      const topics = ['All', 'EMT & Metastasis', 'ncRNA Networks', 'TME & CAFs', 'Therapeutics'];
+
+      const q = state.pubSearchQuery.trim().toLowerCase();
+      const filtered = allPubs
+        .map((pub, originalIdx) => ({ pub, originalIdx }))
+        .filter(({ pub }) => {
+          const matchYear = state.pubYearFilter === 'All' || String(pub.year) === state.pubYearFilter;
+          const matchTopic = state.pubTopicFilter === 'All' || pub.topic === state.pubTopicFilter;
+          const matchQuery =
+            !q ||
+            pub.title.toLowerCase().includes(q) ||
+            pub.authors.toLowerCase().includes(q) ||
+            pub.journal.toLowerCase().includes(q) ||
+            String(pub.year).includes(q);
+          return matchYear && matchTopic && matchQuery;
+        });
+
+      return `
+        <div class="page-fade max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <!-- Page Header -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Peer-Reviewed Bibliography</span>
+              <h1 class="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Publication</h1>
+              <p class="text-sm sm:text-base text-slate-600 mt-2">
+                Complete peer-reviewed publications from the Laboratory of Molecular Oncology (*Corresponding author).
+              </p>
+            </div>
+            ${state.isAdmin ? `
+              <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                <button type="button" onclick="openBulkPubImportModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-xs">
+                  [+ Bulk Import List]
+                </button>
+                <button type="button" onclick="openPublicationEditorModal(-1)" class="px-4 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs">
+                  [+ Add Publication]
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs mb-8 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="flex-1 relative">
+                <input
+                  type="text"
+                  value="${escapeHtml(state.pubSearchQuery)}"
+                  oninput="updatePubSearch(this.value)"
+                  placeholder="Search by title, author, journal, or year..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ewha-green"
+                />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <div class="text-xs font-semibold text-slate-500 flex items-center px-2">
+                Showing <span class="text-ewha-green font-bold mx-1">${filtered.length}</span> of ${allPubs.length} papers
+              </div>
+            </div>
+
+            <!-- Year Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-400 uppercase mr-1">Year:</span>
+              ${years.map((yr) => `
+                <button type="button" onclick="setPubYearFilter('${yr}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  state.pubYearFilter === yr
+                    ? 'bg-ewha-green text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }">
+                  ${yr}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Topic Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-400 uppercase mr-1">Topic:</span>
+              ${topics.map((tp) => `
+                <button type="button" onclick="setPubTopicFilter('${tp}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  state.pubTopicFilter === tp
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }">
+                  ${tp}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Publication List -->
+          <div class="space-y-4">
+            ${filtered.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
+                No publications match your current filter criteria.
+              </div>
+            ` : filtered.map(({ pub, originalIdx }, displayIdx) => {
+              const isExpanded = !!state.expandedAbstracts[pub.id];
+              return `
+                <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs hover:border-ewha-emerald/40 transition">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="space-y-1.5 flex-1">
+                      <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="font-mono font-bold text-slate-400">#${filtered.length - displayIdx}</span>
+                        <span class="px-2.5 py-0.5 rounded-md bg-ewha-green text-white font-bold">${pub.year}</span>
+                        <span class="px-2.5 py-0.5 rounded-md bg-ewha-light text-ewha-green font-semibold">${escapeHtml(pub.topic)}</span>
+                        ${pub.highlight ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">Featured</span>` : ''}
+                      </div>
+
+                      <h2 class="font-serif text-base sm:text-lg font-bold text-slate-900 leading-snug pt-0.5">
+                        ${escapeHtml(pub.title)}
+                      </h2>
+
+                      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        ${escapeHtml(pub.authors)}
+                      </p>
+
+                      <div class="text-xs sm:text-sm pt-0.5">
+                        <span class="font-bold italic text-ewha-emerald">${escapeHtml(pub.journal)}</span>
+                        <span class="text-slate-600 ml-1.5">${escapeHtml(pub.citation)}</span>
+                      </div>
+                    </div>
+
+                    <!-- Action Links -->
+                    <div class="flex flex-wrap sm:flex-col items-start sm:items-end gap-2 shrink-0 text-xs">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        ${pub.doi ? `
+                          <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-green text-slate-700 hover:text-white font-semibold transition">
+                            DOI ↗
+                          </a>
+                        ` : ''}
+                        ${pub.pmid ? `
+                          <a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pub.pmid)}/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-800 text-slate-700 hover:text-white font-semibold transition">
+                            PubMed ↗
+                          </a>
+                        ` : ''}
+                        ${pub.pdfUrl ? `
+                          <a href="${escapeHtml(pub.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
+                            Drive PDF ↗
+                          </a>
+                        ` : ''}
+                        ${pub.abstract ? `
+                          <button type="button" onclick="togglePubAbstract('${escapeHtml(pub.id)}')" class="px-3 py-1.5 rounded-lg bg-ewha-light hover:bg-emerald-100 text-ewha-green font-semibold transition">
+                            ${isExpanded ? 'Hide Abstract' : 'Abstract'}
+                          </button>
+                        ` : ''}
+                      </div>
+
+                      ${state.isAdmin ? `
+                        <div class="flex items-center gap-1.5 pt-1">
+                          <button type="button" onclick="openPublicationEditorModal(${originalIdx})" class="px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold">Edit / PDF</button>
+                          <button type="button" onclick="deletePublication(${originalIdx})" class="px-2.5 py-1 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">Delete</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  ${isExpanded && pub.abstract ? `
+                    <div class="mt-4 pt-4 border-t border-slate-100 text-xs sm:text-sm text-slate-600 bg-slate-50/80 p-4 rounded-xl leading-relaxed">
+                      <span class="font-bold text-slate-800 block mb-1">Abstract Summary</span>
+                      ${escapeHtml(pub.abstract)}
+                    </div>
+                  ` : ''}
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updatePubSearch(val) {
+      state.pubSearchQuery = val;
+      renderCurrentPage();
+    }
+
+    function setPubYearFilter(yr) {
+      state.pubYearFilter = yr;
+      renderCurrentPage();
+    }
+
+    function setPubTopicFilter(tp) {
+      state.pubTopicFilter = tp;
+      renderCurrentPage();
+    }
+
+    function togglePubAbstract(pubId) {
+      state.expandedAbstracts[pubId] = !state.expandedAbstracts[pubId];
+      renderCurrentPage();
+    }
+
+    // =========================================================================
+    // 10. PAGE 5: GALLERY (Google Drive Link First + Batch Drive Linker)
+    // =========================================================================
+    function renderGalleryPage() {
+      const categories = ['All', 'Microscopy', 'Conferences', 'Lab Events'];
+      const items = (LAB_DATA.galleryItems || [])
+        .map((item, originalIdx) => ({ item, originalIdx }))
+        .filter(({ item }) => state.galleryFilter === 'All' || item.category === state.galleryFilter);
+
+      return `
+        <div class="page-fade max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <!-- Page Header -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-ewha-emerald">Lab Archive &amp; Board</span>
+              <h1 class="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Gallery</h1>
+              <p class="text-sm sm:text-base text-slate-600 mt-2">
+                Microscopy imaging, academic conferences, and laboratory events at Ewha Womans University College of Medicine.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+              <!-- Batch Google Drive Link Importer -->
+              <button type="button" onclick="openBatchDriveGalleryModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+                <span>Batch Link Google Drive</span>
+              </button>
+
+              ${state.isAdmin ? `
+                <button type="button" onclick="openGalleryEditorModal(-1)" class="px-4 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
+                  [+ Add Google Drive Photo]
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Category Filter Tabs -->
+          <div class="flex flex-wrap items-center gap-2 mb-8">
+            ${categories.map((cat) => `
+              <button type="button" onclick="setGalleryFilter('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                state.galleryFilter === cat
+                  ? 'bg-ewha-green text-white shadow-xs'
+                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+              }">
+                ${cat}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Gallery Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${items.map(({ item, originalIdx }) => `
+              <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                  <div onclick="openGalleryZoomModal(${originalIdx})" class="aspect-16/10 bg-slate-900 relative overflow-hidden cursor-zoom-in group">
+                    ${item.imageUrl
+                      ? `<img src="${escapeHtml(item.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300" />`
+                      : renderScientificIllustration(item.visualType || 'retreat', item.title)
+                    }
+                  </div>
+                  <div class="p-5">
+                    <div class="flex items-center justify-between gap-2 text-xs mb-2">
+                      <span class="px-2.5 py-0.5 rounded-md bg-ewha-light text-ewha-green font-bold">${escapeHtml(item.category)}</span>
+                      <span class="text-slate-400 font-mono">${escapeHtml(item.date)}</span>
+                    </div>
+                    <h2 class="font-serif font-bold text-base text-slate-900 truncate" title="${escapeHtml(item.title)}">
+                      ${escapeHtml(item.title)}
+                    </h2>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                      ${escapeHtml(item.caption)}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                  <button type="button" onclick="openQuickDriveLinkModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
+                    <span>Link Google Drive</span>
+                  </button>
+
+                  ${state.isAdmin ? `
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="openGalleryEditorModal(${originalIdx})" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold">Edit</button>
+                      <button type="button" onclick="deleteGalleryItem(${originalIdx})" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">Delete</button>
+                    </div>
+                  ` : `
+                    <button type="button" onclick="openGalleryZoomModal(${originalIdx})" class="text-ewha-green font-semibold hover:underline">
+                      Zoom ↗
+                    </button>
+                  `}
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setGalleryFilter(cat) {
+      state.galleryFilter = cat;
+      renderCurrentPage();
+    }
+
+    function openGalleryZoomModal(idx) {
+      const item = LAB_DATA.galleryItems[idx];
+      if (!item) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">${escapeHtml(item.category)} · ${escapeHtml(item.date)}</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">${escapeHtml(item.title)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+          <div class="rounded-xl overflow-hidden bg-slate-900 max-h-[60vh] flex items-center justify-center">
+            ${item.imageUrl
+              ? `<img src="${escapeHtml(item.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(item.title)}" class="max-h-[60vh] w-auto object-contain" />`
+              : `<div class="w-full h-72">${renderScientificIllustration(item.visualType || 'retreat', item.title)}</div>`
+            }
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(item.caption)}</p>
+        </div>
+      `, 'max-w-3xl');
+    }
+
+    // Quick Google Drive Link Attachment for any existing Gallery Card
+    function openQuickDriveLinkModal(idx) {
+      const item = LAB_DATA.galleryItems[idx];
+      if (!item) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Google Drive Photo Integration</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1 leading-relaxed">
+            <div class="font-bold">How to link from Google Drive:</div>
+            <p>1. Right-click your photo in Google Drive → <strong>Share (공유)</strong> → set General access to <strong>Anyone with the link (링크가 있는 모든 사용자)</strong>.</p>
+            <p>2. Click <strong>Copy link (링크 복사)</strong> and paste it below.</p>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <label class="font-bold text-slate-700 block">Google Drive Share Link</label>
+            <input id="quick-drive-url" type="text" value="${item.imageUrl && !item.imageUrl.startsWith('data:') ? escapeHtml(item.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/1A2B3C.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveQuickDriveLink(${idx})" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Connect Google Drive Photo</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveQuickDriveLink(idx) {
+      const raw = document.getElementById('quick-drive-url')?.value || '';
+      const normalized = normalizeImageUrl(raw);
+      if (!normalized) {
+        showToast('Please paste a valid Google Drive share link.');
+        return;
+      }
+      LAB_DATA.galleryItems[idx].imageUrl = normalized;
+      persistLabData('Google Drive photo linked!');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    // Batch Google Drive Linker for multiple photos at once
+    function openBatchDriveGalleryModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Unlimited Google Drive Storage</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">Batch Link Google Drive Photos</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Paste one entry per line using <code class="bg-slate-100 px-1 py-0.5 rounded">Title | Google Drive Link | Category</code> (or just paste Google Drive links). If the Title matches an existing item (e.g., <code class="bg-slate-100 px-1 py-0.5 rounded">FRRF.jpg</code>), it updates that card automatically; otherwise it creates a new card.
+          </p>
+
+          <textarea id="batch-drive-textarea" rows="7" placeholder="FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Conferences
+collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
+2026 AACR Poster | https://drive.google.com/file/d/ZZZZ/view?usp=sharing | Conferences" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveBatchDriveGallery()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Apply Google Drive Links</button>
+          </div>
+        </div>
+      `, 'max-w-xl');
+    }
+
+    function saveBatchDriveGallery() {
+      const text = (document.getElementById('batch-drive-textarea')?.value || '').trim();
+      if (!text) return;
+      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+      let updatedCount = 0;
+      let addedCount = 0;
+
+      lines.forEach((line, i) => {
+        const parts = line.split('|').map((s) => s.trim());
+        let title = '';
+        let rawUrl = '';
+        let category = 'Lab Events';
+
+        if (parts.length >= 2) {
+          title = parts[0];
+          rawUrl = parts[1];
+          if (parts[2]) category = parts[2];
+        } else {
+          rawUrl = parts[0];
+          title = 'Google Drive Photo #' + (LAB_DATA.galleryItems.length + i + 1);
+        }
+
+        const imgUrl = normalizeImageUrl(rawUrl);
+        if (!imgUrl) return;
+
+        const matchIdx = LAB_DATA.galleryItems.findIndex(
+          (g) => g.title.toLowerCase() === title.toLowerCase() || (g.originalFilename && g.originalFilename.toLowerCase() === title.toLowerCase())
+        );
+
+        if (matchIdx >= 0) {
+          LAB_DATA.galleryItems[matchIdx].imageUrl = imgUrl;
+          updatedCount++;
+        } else {
+          LAB_DATA.galleryItems.unshift({
+            id: 'gal-' + Date.now() + '-' + i,
+            category,
+            date: new Date().toISOString().slice(0, 7).replace('-', '.'),
+            originalFilename: title,
+            title,
+            caption: 'Hosted on Google Drive — Laboratory of Molecular Oncology.',
+            visualType: 'retreat',
+            imageUrl: imgUrl
+          });
+          addedCount++;
+        }
+      });
+
+      persistLabData('Linked ' + (updatedCount + addedCount) + ' Google Drive photo(s).');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    // =========================================================================
+    // 11. ADMIN LOGIN, CLOUD DB SETUP & INLINE CMS EDITORS
+    // =========================================================================
+    function openAdminLoginModal() {
+      if (state.isAdmin) {
+        showToast('Admin CMS Mode is already active.');
+        return;
+      }
+      openModal(`
+        <div class="space-y-5">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Lab Content Management</span>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Admin CMS Login</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-ewha-light/70 border border-ewha-emerald/25 space-y-3">
+            <div class="text-xs font-bold text-ewha-green uppercase tracking-wide">Quick Lab Admin Access</div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Enable inline editing across HOME, PI, Researchers, PUBLICATION, and GALLERY pages. Paste Google Drive share links for unlimited high-resolution photos and paper PDFs.
+            </p>
+            <button type="button" onclick="activateAdminMode('Lab Admin')" class="w-full py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
+              Enter Admin CMS Mode
+            </button>
+          </div>
+
+          ${firebaseAuth ? `
+            <div class="pt-2 border-t border-slate-200 space-y-3 text-xs">
+              <div class="font-bold text-slate-800">Or Sign In with Firebase Admin Email</div>
+              <input id="fb-admin-email" type="email" placeholder="yahn@ewha.ac.kr" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              <input id="fb-admin-pass" type="password" placeholder="Password" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              <button type="button" onclick="handleFirebaseEmailLogin()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">
+                Sign In with Firebase Auth
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `, 'max-w-md');
+    }
+
+    function activateAdminMode(label) {
+      state.isAdmin = true;
+      const bar = document.getElementById('admin-status-bar');
+      if (bar) bar.classList.remove('hidden');
+      const footerLabel = document.getElementById('footer-admin-label');
+      if (footerLabel) footerLabel.textContent = 'Admin (Active)';
+      closeModal();
+      renderCurrentPage();
+      showToast('Admin CMS Mode enabled (' + label + ').');
+    }
+
+    function logoutAdmin() {
+      state.isAdmin = false;
+      const bar = document.getElementById('admin-status-bar');
+      if (bar) bar.classList.add('hidden');
+      const footerLabel = document.getElementById('footer-admin-label');
+      if (footerLabel) footerLabel.textContent = 'Admin';
+      if (firebaseAuth && firebaseAuth.currentUser) {
+        firebaseAuth.signOut().catch(() => {});
+      }
+      renderCurrentPage();
+      showToast('Exited Admin Mode.');
+    }
+
+    function handleFirebaseEmailLogin() {
+      const email = document.getElementById('fb-admin-email')?.value.trim();
+      const pass = document.getElementById('fb-admin-pass')?.value;
+      if (!email || !pass || !firebaseAuth) return;
+      firebaseAuth
+        .signInWithEmailAndPassword(email, pass)
+        .then(() => activateAdminMode(email))
+        .catch((err) => showToast('Auth error: ' + err.message));
+    }
+
+    function openFirebaseConfigModal() {
+      const existing = localStorage.getItem(FIREBASE_CFG_KEY) || '';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Multi-Device Metadata Sync</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">Firebase DB Setup</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Because your photos and PDFs live on Google Drive, Firebase only stores lightweight text &amp; links (a few KB total — completely free forever). Paste your <code class="bg-slate-100 px-1 py-0.5 rounded">firebaseConfig</code> JSON below to sync changes across all devices.
+          </p>
+          <textarea id="fb-config-textarea" rows="7" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs">${escapeHtml(existing)}</textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button type="button" onclick="clearFirebaseConfig()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Disconnect</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+              <button type="button" onclick="saveFirebaseConfigFromModal()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Connect &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveFirebaseConfigFromModal() {
+      const raw = (document.getElementById('fb-config-textarea')?.value || '').trim();
+      if (!raw) return;
+      try {
+        const cleaned = raw.replace(/^const\s+firebaseConfig\s*=\s*/, '').replace(/;$/, '');
+        const parsed = JSON.parse(cleaned);
+        localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
+        initFirebaseConnection(parsed, false);
+        closeModal();
+      } catch (err) {
+        showToast('Please enter valid JSON (keys in double quotes).');
+      }
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem(FIREBASE_CFG_KEY);
+      firebaseDb = null;
+      firebaseAuth = null;
+      const badge = document.getElementById('cloud-sync-badge');
+      if (badge) {
+        badge.textContent = 'DB: Local Browser Cache';
+        badge.className = 'px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700';
+      }
+      closeModal();
+      showToast('Firebase disconnected. Using local browser storage.');
+    }
+
+    function exportLabDataJson() {
+      const blob = new Blob([JSON.stringify(LAB_DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ewha_mol_oncology_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup (save to your Google Drive for backup).');
+    }
+
+    function importLabDataJson(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          LAB_DATA = Object.assign({}, DEFAULT_LAB_DATA, parsed);
+          persistLabData('Restored lab data from JSON backup.');
+          renderCurrentPage();
+        } catch (err) {
+          showToast('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetDefaults() {
+      openModal(`
+        <div class="space-y-4">
+          <h3 class="font-serif text-lg font-bold text-slate-900">Reset to Original Lab Data?</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            This will restore all default publications (24 papers), PI profile, members, and gallery entries.
+          </p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="executeResetDefaults()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Confirm Reset</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function executeResetDefaults() {
+      LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
+      persistLabData('Restored default lab data.');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    // 11A. HOME Slide Zoom & Editor
+    function openSlideZoomModal(idx) {
+      const slide = LAB_DATA.heroSlides[idx];
+      if (!slide) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">${escapeHtml(slide.title)}</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">${escapeHtml(slide.subtitle)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+          <div class="rounded-xl overflow-hidden bg-slate-900 max-h-[60vh] flex items-center justify-center">
+            ${slide.imageUrl
+              ? `<img src="${escapeHtml(slide.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(slide.title)}" class="max-h-[60vh] w-auto object-contain" />`
+              : `<div class="w-full h-72">${renderScientificIllustration(slide.visualType, slide.title)}</div>`
+            }
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(slide.caption)}</p>
+        </div>
+      `, 'max-w-3xl');
+    }
+
+    let tempSlideImageUrl = '';
+    function openSlideEditorModal(idx) {
+      const isNew = idx < 0;
+      const item = isNew
+        ? { title: '', subtitle: '', caption: '', visualType: 'coculture3d', imageUrl: '' }
+        : LAB_DATA.heroSlides[idx];
+      tempSlideImageUrl = item.imageUrl || '';
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Showcase Slide' : 'Edit Showcase Slide'}</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Slide Label / Figure Name</label>
+              <input id="ed-slide-title" type="text" value="${escapeHtml(item.title)}" placeholder="e.g., co-culture-3" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Headline</label>
+              <input id="ed-slide-subtitle" type="text" value="${escapeHtml(item.subtitle)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Caption</label>
+              <textarea id="ed-slide-caption" rows="3" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(item.caption)}</textarea>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+              <label class="font-bold text-blue-900 block">Google Drive Photo Share Link (Recommended · Unlimited Storage)</label>
+              <input id="ed-slide-url" type="text" value="${item.imageUrl && !item.imageUrl.startsWith('data:') ? escapeHtml(item.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-500 block mb-1">Or Upload Photo from Computer</label>
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempSlideImageUrl = url; const u = document.getElementById('ed-slide-url'); if (u) u.value = ''; showToast('Image ready to save.'); })" class="w-full text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveSlideEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Slide</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveSlideEditor(idx) {
+      const title = document.getElementById('ed-slide-title')?.value.trim() || 'Lab Figure';
+      const subtitle = document.getElementById('ed-slide-subtitle')?.value.trim() || '';
+      const caption = document.getElementById('ed-slide-caption')?.value.trim() || '';
+      const urlInput = normalizeImageUrl(document.getElementById('ed-slide-url')?.value || '');
+      const finalImageUrl = urlInput || tempSlideImageUrl;
+
+      if (idx < 0) {
+        LAB_DATA.heroSlides.push({
+          id: 'slide-' + Date.now(),
+          title,
+          subtitle,
+          caption,
+          visualType: 'coculture3d',
+          imageUrl: finalImageUrl
+        });
+        state.slideIndex = LAB_DATA.heroSlides.length - 1;
+      } else {
+        Object.assign(LAB_DATA.heroSlides[idx], { title, subtitle, caption, imageUrl: finalImageUrl });
+      }
+      persistLabData('Slide saved');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    function deleteHeroSlide(idx) {
+      if (LAB_DATA.heroSlides.length <= 1) return;
+      LAB_DATA.heroSlides.splice(idx, 1);
+      state.slideIndex = 0;
+      persistLabData('Slide removed');
+      renderCurrentPage();
+    }
+
+    // 11B. Research Area Editor
+    function openResearchAreaEditor(idx) {
+      const area = LAB_DATA.researchAreas[idx];
+      if (!area) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">Edit Research Topic</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Badge Label</label>
+              <input id="ed-res-badge" type="text" value="${escapeHtml(area.badge)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Topic Title</label>
+              <input id="ed-res-title" type="text" value="${escapeHtml(area.title)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Description</label>
+              <textarea id="ed-res-desc" rows="4" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(area.description)}</textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveResearchAreaEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Topic</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveResearchAreaEditor(idx) {
+      const area = LAB_DATA.researchAreas[idx];
+      if (!area) return;
+      area.badge = document.getElementById('ed-res-badge')?.value.trim() || area.badge;
+      area.title = document.getElementById('ed-res-title')?.value.trim() || area.title;
+      area.description = document.getElementById('ed-res-desc')?.value.trim() || area.description;
+      persistLabData('Research topic updated');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    // 11C. PI Profile Editor
+    let tempPiPhotoUrl = '';
+    function openPiEditorModal() {
+      const pi = LAB_DATA.pi;
+      tempPiPhotoUrl = pi.photoUrl || '';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">Edit PI Profile</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Name &amp; Degree</label>
+                <input id="ed-pi-name" type="text" value="${escapeHtml(pi.name)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Academic Title</label>
+                <input id="ed-pi-title" type="text" value="${escapeHtml(pi.title)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Office Address</label>
+              <input id="ed-pi-address" type="text" value="${escapeHtml(pi.address)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">E-mail</label>
+                <input id="ed-pi-email" type="email" value="${escapeHtml(pi.email)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Office Phone</label>
+                <input id="ed-pi-office" type="text" value="${escapeHtml(pi.phoneOffice)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Lab Phone</label>
+                <input id="ed-pi-lab" type="text" value="${escapeHtml(pi.phoneLab)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Research Interests (Comma-separated)</label>
+              <input id="ed-pi-interests" type="text" value="${escapeHtml((pi.researchInterests || []).join(', '))}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+              <label class="font-bold text-blue-900 block">Google Drive Portrait Share Link</label>
+              <input id="ed-pi-url" type="text" value="${pi.photoUrl && !pi.photoUrl.startsWith('data:') ? escapeHtml(pi.photoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-500 block mb-1">Or Upload Portrait Photo from Computer</label>
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempPiPhotoUrl = url; const u = document.getElementById('ed-pi-url'); if (u) u.value = ''; showToast('PI photo ready.'); })" class="w-full text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="savePiEditor()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save PI Profile</button>
+          </div>
+        </div>
+      `, 'max-w-xl');
+    }
+
+    function savePiEditor() {
+      const pi = LAB_DATA.pi;
+      pi.name = document.getElementById('ed-pi-name')?.value.trim() || pi.name;
+      pi.title = document.getElementById('ed-pi-title')?.value.trim() || pi.title;
+      pi.address = document.getElementById('ed-pi-address')?.value.trim() || pi.address;
+      pi.email = document.getElementById('ed-pi-email')?.value.trim() || pi.email;
+      pi.phoneOffice = document.getElementById('ed-pi-office')?.value.trim() || pi.phoneOffice;
+      pi.phoneLab = document.getElementById('ed-pi-lab')?.value.trim() || pi.phoneLab;
+      const rawInterests = document.getElementById('ed-pi-interests')?.value || '';
+      pi.researchInterests = rawInterests.split(',').map((s) => s.trim()).filter(Boolean);
+      const urlInput = normalizeImageUrl(document.getElementById('ed-pi-url')?.value || '');
+      pi.photoUrl = urlInput || tempPiPhotoUrl;
+      persistLabData('PI profile updated');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    // 11D. Researchers & Alumni Editors
+    let tempMemberPhotoUrl = '';
+    function openMemberEditorModal(idx) {
+      const isNew = idx < 0;
+      const m = isNew
+        ? { name: '', role: 'Combined MS-PhD Student', email: 'Department of Molecular Medicine', focus: '', photoUrl: '' }
+        : LAB_DATA.currentMembers[idx];
+      tempMemberPhotoUrl = m.photoUrl || '';
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Researcher' : 'Edit Researcher'}</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Full Name</label>
+                <input id="ed-mem-name" type="text" value="${escapeHtml(m.name)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Position / Program</label>
+                <input id="ed-mem-role" type="text" value="${escapeHtml(m.role)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Department or E-mail</label>
+              <input id="ed-mem-email" type="text" value="${escapeHtml(m.email)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Research Focus</label>
+              <textarea id="ed-mem-focus" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(m.focus)}</textarea>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+              <label class="font-bold text-blue-900 block">Google Drive Photo Share Link</label>
+              <input id="ed-mem-url" type="text" value="${m.photoUrl && !m.photoUrl.startsWith('data:') ? escapeHtml(m.photoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-500 block mb-1">Or Upload Photo from Computer</label>
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempMemberPhotoUrl = url; const u = document.getElementById('ed-mem-url'); if (u) u.value = ''; showToast('Photo ready.'); })" class="w-full text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveMemberEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Member</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveMemberEditor(idx) {
+      const urlInput = normalizeImageUrl(document.getElementById('ed-mem-url')?.value || '');
+      const entry = {
+        id: idx < 0 ? 'mem-' + Date.now() : LAB_DATA.currentMembers[idx].id,
+        name: document.getElementById('ed-mem-name')?.value.trim() || 'New Researcher',
+        role: document.getElementById('ed-mem-role')?.value.trim() || 'Combined MS-PhD Student',
+        email: document.getElementById('ed-mem-email')?.value.trim() || '',
+        focus: document.getElementById('ed-mem-focus')?.value.trim() || '',
+        photoUrl: urlInput || tempMemberPhotoUrl
+      };
+      if (idx < 0) {
+        LAB_DATA.currentMembers.push(entry);
+      } else {
+        LAB_DATA.currentMembers[idx] = entry;
+      }
+      persistLabData('Researcher saved');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    function deleteCurrentMember(idx) {
+      LAB_DATA.currentMembers.splice(idx, 1);
+      persistLabData('Researcher removed');
+      renderCurrentPage();
+    }
+
+    function openAlumniEditorModal(idx) {
+      const isNew = idx < 0;
+      const a = isNew
+        ? { name: '', degree: 'Ph.D. Alumni', affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University' }
+        : LAB_DATA.alumniMembers[idx];
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Alumni' : 'Edit Alumni'}</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Name &amp; Degree</label>
+              <input id="ed-alum-name" type="text" value="${escapeHtml(a.name)}" placeholder="e.g., Jane Doe, PhD" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Degree Category</label>
+              <input id="ed-alum-degree" type="text" value="${escapeHtml(a.degree)}" placeholder="Ph.D. Alumni / M.S. Alumni" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Affiliation / Notes</label>
+              <input id="ed-alum-affil" type="text" value="${escapeHtml(a.affiliation)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveAlumniEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Alumni</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function saveAlumniEditor(idx) {
+      const entry = {
+        id: idx < 0 ? 'alum-' + Date.now() : LAB_DATA.alumniMembers[idx].id,
+        name: document.getElementById('ed-alum-name')?.value.trim() || 'Alumni Name',
+        degree: document.getElementById('ed-alum-degree')?.value.trim() || 'Ph.D. Alumni',
+        affiliation: document.getElementById('ed-alum-affil')?.value.trim() || ''
+      };
+      if (idx < 0) {
+        LAB_DATA.alumniMembers.push(entry);
+      } else {
+        LAB_DATA.alumniMembers[idx] = entry;
+      }
+      persistLabData('Alumni saved');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    function deleteAlumniMember(idx) {
+      LAB_DATA.alumniMembers.splice(idx, 1);
+      persistLabData('Alumni removed');
+      renderCurrentPage();
+    }
+
+    // 11E. Publication Editors (Single + Google Drive PDF Link + Bulk Import)
+    function openPublicationEditorModal(idx) {
+      const isNew = idx < 0;
+      const p = isNew
+        ? {
+            year: new Date().getFullYear(),
+            topic: 'EMT & Metastasis',
+            highlight: false,
+            title: '',
+            authors: '',
+            journal: '',
+            citation: '',
+            doi: '',
+            pmid: '',
+            pdfUrl: '',
+            abstract: ''
+          }
+        : LAB_DATA.publications[idx];
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add New Publication' : 'Edit Publication'}</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Year</label>
+                <input id="ed-pub-year" type="number" value="${escapeHtml(p.year)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Research Topic</label>
+                <select id="ed-pub-topic" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
+                  ${['EMT & Metastasis', 'ncRNA Networks', 'TME & CAFs', 'Therapeutics'].map((t) => `<option value="${t}" ${p.topic === t ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex items-end pb-2">
+                <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                  <input id="ed-pub-highlight" type="checkbox" ${p.highlight ? 'checked' : ''} class="rounded text-ewha-green" />
+                  <span>Feature on HOME Page</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Paper Title</label>
+              <input id="ed-pub-title" type="text" value="${escapeHtml(p.title)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Authors</label>
+              <input id="ed-pub-authors" type="text" value="${escapeHtml(p.authors)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Journal Name</label>
+                <input id="ed-pub-journal" type="text" value="${escapeHtml(p.journal)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Volume / Pages / Citation</label>
+                <input id="ed-pub-citation" type="text" value="${escapeHtml(p.citation)}" placeholder="2026; 30(1): 547–557" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">DOI</label>
+                <input id="ed-pub-doi" type="text" value="${escapeHtml(p.doi)}" placeholder="10.1172/JCI180570" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">PubMed ID (PMID)</label>
+                <input id="ed-pub-pmid" type="text" value="${escapeHtml(p.pmid)}" placeholder="40454471" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+              <label class="font-bold text-blue-900 block">Google Drive Paper PDF Share Link (Unlimited Storage)</label>
+              <input id="ed-pub-pdf" type="text" value="${escapeHtml(p.pdfUrl || '')}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Abstract Summary (Optional)</label>
+              <textarea id="ed-pub-abstract" rows="3" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(p.abstract)}</textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="savePublicationEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Publication</button>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    function savePublicationEditor(idx) {
+      const entry = {
+        id: idx < 0 ? 'pub-' + Date.now() : LAB_DATA.publications[idx].id,
+        year: Number(document.getElementById('ed-pub-year')?.value) || new Date().getFullYear(),
+        topic: document.getElementById('ed-pub-topic')?.value || 'EMT & Metastasis',
+        highlight: !!document.getElementById('ed-pub-highlight')?.checked,
+        title: document.getElementById('ed-pub-title')?.value.trim() || 'Untitled Paper',
+        authors: document.getElementById('ed-pub-authors')?.value.trim() || '',
+        journal: document.getElementById('ed-pub-journal')?.value.trim() || '',
+        citation: document.getElementById('ed-pub-citation')?.value.trim() || '',
+        doi: document.getElementById('ed-pub-doi')?.value.trim() || '',
+        pmid: document.getElementById('ed-pub-pmid')?.value.trim() || '',
+        pdfUrl: normalizePdfUrl(document.getElementById('ed-pub-pdf')?.value || ''),
+        abstract: document.getElementById('ed-pub-abstract')?.value.trim() || ''
+      };
+      if (idx < 0) {
+        LAB_DATA.publications.unshift(entry);
+      } else {
+        LAB_DATA.publications[idx] = entry;
+      }
+      persistLabData('Publication saved');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    function deletePublication(idx) {
+      LAB_DATA.publications.splice(idx, 1);
+      persistLabData('Publication deleted');
+      renderCurrentPage();
+    }
+
+    function openBulkPubImportModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">Bulk Import Publications</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Paste one publication per line formatted as:<br />
+            <code class="bg-slate-100 px-1.5 py-0.5 rounded">Year | Title | Authors | Journal | Citation | DOI | Google Drive PDF Link</code>
+          </p>
+          <textarea id="bulk-pub-textarea" rows="7" placeholder="2026 | New Lung Cancer Study | Inyoung Cheon, Young-Ho Ahn* | Cancer Research | 2026; 86(1): 1-12 | 10.1158/... | https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveBulkPubImport()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Import Papers</button>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    function saveBulkPubImport() {
+      const raw = (document.getElementById('bulk-pub-textarea')?.value || '').trim();
+      if (!raw) return;
+      const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach((line, i) => {
+        const parts = line.split('|').map((s) => s.trim());
+        if (parts.length >= 2) {
+          LAB_DATA.publications.unshift({
+            id: 'pub-' + Date.now() + '-' + i,
+            year: Number(parts[0]) || new Date().getFullYear(),
+            topic: 'EMT & Metastasis',
+            highlight: false,
+            title: parts[1] || 'Untitled Paper',
+            authors: parts[2] || 'Young-Ho Ahn*',
+            journal: parts[3] || '',
+            citation: parts[4] || '',
+            doi: parts[5] || '',
+            pmid: '',
+            pdfUrl: normalizePdfUrl(parts[6] || ''),
+            abstract: ''
+          });
+          added++;
+        }
+      });
+      persistLabData('Imported ' + added + ' publication(s).');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    // 11F. Gallery Full Editor (Google Drive Share Link First + Optional Local Upload)
+    let tempGalleryImageUrl = '';
+    function openGalleryEditorModal(idx) {
+      const isNew = idx < 0;
+      const g = isNew
+        ? {
+            category: 'Lab Events',
+            date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
+            title: '',
+            caption: '',
+            visualType: 'retreat',
+            imageUrl: ''
+          }
+        : LAB_DATA.galleryItems[idx];
+      tempGalleryImageUrl = g.imageUrl || '';
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Gallery Photo (Google Drive)' : 'Edit Gallery Entry'}</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Category</label>
+                <select id="ed-gal-cat" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
+                  ${['Microscopy', 'Conferences', 'Lab Events'].map((c) => `<option value="${c}" ${g.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Date</label>
+                <input id="ed-gal-date" type="text" value="${escapeHtml(g.date)}" placeholder="2026.05.16" class="w-full p-2.5 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Photo Title / Filename</label>
+              <input id="ed-gal-title" type="text" value="${escapeHtml(g.title)}" placeholder="e.g., FRRF.jpg or 2026 Symposium" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Description / Caption</label>
+              <textarea id="ed-gal-caption" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(g.caption)}</textarea>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-1.5">
+              <label class="font-bold text-blue-900 block">Google Drive Photo Share Link (Recommended · Unlimited Storage)</label>
+              <input id="ed-gal-url" type="text" value="${g.imageUrl && !g.imageUrl.startsWith('data:') ? escapeHtml(g.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
+              <p class="text-[11px] text-blue-800">Make sure Google Drive sharing is set to "Anyone with the link".</p>
+            </div>
+            <div>
+              <label class="font-bold text-slate-500 block mb-1">Or Upload Photo File Directly from Computer</label>
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url, fname) => { tempGalleryImageUrl = url; const u = document.getElementById('ed-gal-url'); if (u) u.value = ''; const t = document.getElementById('ed-gal-title'); if (t && !t.value) t.value = fname; showToast('Photo ready to save.'); })" class="w-full text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveGalleryEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Gallery Post</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveGalleryEditor(idx) {
+      const urlInput = normalizeImageUrl(document.getElementById('ed-gal-url')?.value || '');
+      const entry = {
+        id: idx < 0 ? 'gal-' + Date.now() : LAB_DATA.galleryItems[idx].id,
+        category: document.getElementById('ed-gal-cat')?.value || 'Lab Events',
+        date: document.getElementById('ed-gal-date')?.value.trim() || '2026',
+        originalFilename: document.getElementById('ed-gal-title')?.value.trim() || 'Lab Photo',
+        title: document.getElementById('ed-gal-title')?.value.trim() || 'Lab Photo',
+        caption: document.getElementById('ed-gal-caption')?.value.trim() || '',
+        visualType: idx < 0 ? 'retreat' : LAB_DATA.galleryItems[idx].visualType || 'retreat',
+        imageUrl: urlInput || tempGalleryImageUrl
+      };
+      if (idx < 0) {
+        LAB_DATA.galleryItems.unshift(entry);
+      } else {
+        LAB_DATA.galleryItems[idx] = entry;
+      }
+      persistLabData('Gallery post saved');
+      closeModal();
+      renderCurrentPage();
+    }
+
+    function deleteGalleryItem(idx) {
+      LAB_DATA.galleryItems.splice(idx, 1);
+      persistLabData('Gallery entry removed');
+      renderCurrentPage();
+    }
+
+    // =========================================================================
+    // 12. INITIALIZE APP ON DOM LOAD
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadInitialData();
+      updateNavButtons();
+      renderCurrentPage();
+    });
+  </script>
+</body>
+</html>
