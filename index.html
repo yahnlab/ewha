@@ -2121,19 +2121,22 @@
             <!-- Left Column: Profile Card & Contact -->
             <div class="lg:col-span-4 space-y-6">
               <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-                <div class="aspect-4/3 bg-gradient-to-br from-ewha-green to-ewha-dark relative flex items-center justify-center overflow-hidden">
+                <div class="aspect-4/3 bg-gradient-to-br from-ewha-green to-ewha-dark relative flex items-center justify-center overflow-hidden group">
                   ${pi.photoUrl
                     ? `<img src="${escapeHtml(pi.photoUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(pi.name)}" class="w-full h-full object-cover" />`
                     : `
-                      <div class="text-center p-6 text-white">
-                        <div class="w-20 h-20 rounded-2xl bg-white/15 border border-white/25 mx-auto flex items-center justify-center font-serif text-3xl font-bold mb-3">
-                          YHA
-                        </div>
-                        <div class="font-serif font-bold text-lg">${escapeHtml(pi.name)}</div>
-                        <div class="text-xs text-emerald-200 mt-0.5">${escapeHtml(pi.title)}</div>
+                      <div class="w-full h-full flex flex-col items-center justify-center p-6 text-emerald-100/80 text-center">
+                        <svg class="w-12 h-12 mb-2 text-emerald-200/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span class="text-xs font-semibold tracking-wide">Add PI Portrait Photo</span>
                       </div>
                     `
                   }
+                  <button type="button" onclick="openPiPhotoModal()" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 shadow-xs backdrop-blur-xs transition">
+                    ${pi.photoUrl ? 'Change Photo' : '+ Add Photo'}
+                  </button>
                 </div>
                 <div class="p-6 space-y-4 text-sm">
                   <div>
@@ -3165,6 +3168,47 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
 
     // 11D. PI Editor
     let tempPiPhotoUrl = '';
+    function openPiPhotoModal() {
+      const pi = LAB_DATA.pi;
+      tempPiPhotoUrl = pi.photoUrl || '';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">PI Portrait</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">${escapeHtml(pi.name)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-blue-800 block mb-1">Google Drive Photo Share Link or Image URL</label>
+              <input id="ed-pi-quick-url" type="text" value="${pi.photoUrl && !pi.photoUrl.startsWith('data:') ? escapeHtml(pi.photoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Or Upload Photo from Computer</label>
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempPiPhotoUrl = url; const u = document.getElementById('ed-pi-quick-url'); if (u) u.value = ''; showToast('Photo ready to save.'); })" class="w-full text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-between gap-2 pt-2">
+            ${pi.photoUrl ? `<button type="button" onclick="tempPiPhotoUrl=''; LAB_DATA.pi.photoUrl=''; persistLabData('PI photo removed.'); closeModal(); renderCurrentPage();" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Remove Photo</button>` : '<span></span>'}
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+              <button type="button" onclick="savePiQuickPhoto()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Photo</button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function savePiQuickPhoto() {
+      const urlInput = normalizeImageUrl(document.getElementById('ed-pi-quick-url')?.value || '');
+      LAB_DATA.pi.photoUrl = urlInput || tempPiPhotoUrl;
+      persistLabData('PI photo updated.');
+      closeModal();
+      renderCurrentPage();
+    }
+
     function openPiEditorModal() {
       const pi = LAB_DATA.pi;
       tempPiPhotoUrl = pi.photoUrl || '';
