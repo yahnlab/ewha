@@ -1343,7 +1343,7 @@
         try {
           const tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: gdriveConfig.clientId,
-            scope: 'https://www.googleapis.com/auth/drive.file',
+            scope: 'https://www.googleapis.com/auth/drive',
             callback: (resp) => {
               if (resp && resp.access_token) {
                 gdriveAccessToken = resp.access_token;
@@ -1555,6 +1555,330 @@
         showToast('Uploaded to Google Drive & linked!');
       } catch (err) {
         showToast(err?.message || 'Google Drive upload failed.');
+      }
+    }
+
+    // =========================================================================
+    // 3C. IMPORT EXISTING PHOTOS FROM GOOGLE DRIVE (FOLDER & MULTI-SELECT)
+    // =========================================================================
+    const driveBrowserState = {
+      targetGalleryIdx: -1,
+      folders: [],
+      files: [],
+      selectedMap: {},
+      activeFolderId: 'ALL',
+      searchQuery: '',
+      categoryForImport: 'Lab Events'
+    };
+
+    async function makeDriveFilePublic(fileId, token) {
+      try {
+        await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '/permissions', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ role: 'reader', type: 'anyone' })
+        });
+      } catch (e) {
+        console.warn('Permission update skipped for', fileId, e);
+      }
+    }
+
+    async function openGoogleDriveBrowserModal(targetGalleryIdx) {
+      if (!gdriveConfig || !gdriveConfig.clientId) {
+        openGoogleDriveConfigModal();
+        showToast('First enter your Google OAuth Client ID to browse your Google Drive.');
+        return;
+      }
+
+      driveBrowserState.targetGalleryIdx = typeof targetGalleryIdx === 'number' ? targetGalleryIdx : -1;
+      driveBrowserState.selectedMap = {};
+      driveBrowserState.searchQuery = '';
+      driveBrowserState.categoryForImport = state.galleryFilter !== 'All' ? state.galleryFilter : 'Lab Events';
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Google Drive Photo Importer</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">
+                ${driveBrowserState.targetGalleryIdx >= 0 ? 'Select Photo from Google Drive' : 'Import Multiple Photos from Google Drive'}
+              </h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+
+          <!-- Folder & Search Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+            <div class="sm:col-span-5">
+              <label class="font-bold text-slate-600 block mb-1">Google Drive Folder</label>
+              <select id="drive-browser-folder" onchange="changeDriveBrowserFolder(this.value)" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-medium">
+                <option value="ALL">All Photos in My Google Drive</option>
+              </select>
+            </div>
+            <div class="sm:col-span-4">
+              <label class="font-bold text-slate-600 block mb-1">Search Filename</label>
+              <input id="drive-browser-search" type="text" oninput="filterDriveBrowserSearch(this.value)" placeholder="e.g., FRRF, collage..." class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="font-bold text-slate-600 block mb-1">Gallery Category</label>
+              <select id="drive-browser-category" onchange="driveBrowserState.categoryForImport = this.value" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-medium">
+                ${['Microscopy', 'Conferences', 'Lab Events'].map((c) => `<option value="${c}" ${driveBrowserState.categoryForImport === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Bulk Selection Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 text-xs">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="selectAllDriveBrowserFiles(true)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 font-bold text-slate-700">
+                Select All Visible
+              </button>
+              <button type="button" onclick="selectAllDriveBrowserFiles(false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 font-semibold text-slate-600">
+                Clear Selection
+              </button>
+            </div>
+            <span id="drive-browser-count-label" class="font-bold text-blue-700">Loading Google Drive...</span>
+          </div>
+
+          <!-- Photo Thumbnail Grid -->
+          <div id="drive-browser-grid" class="min-h-[240px] max-h-[46vh] overflow-y-auto p-2 rounded-xl border border-slate-200 bg-slate-50 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            <div class="col-span-full py-12 text-center text-xs text-slate-500">
+              Connecting to Google Drive and loading your photos...
+            </div>
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <span class="text-[11px] text-slate-500">Selected photos are automatically set to public view and added to Gallery.</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">Cancel</button>
+              <button type="button" id="drive-browser-import-btn" onclick="confirmImportFromDriveBrowser()" class="px-4 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs">
+                Import Selected Photos
+              </button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-4xl');
+
+      try {
+        const token = await ensureGoogleDriveAccessToken();
+        await loadDriveBrowserFolders(token);
+        await loadDriveBrowserFiles(token, 'ALL');
+      } catch (err) {
+        const gridEl = document.getElementById('drive-browser-grid');
+        if (gridEl) {
+          gridEl.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-rose-600 font-semibold">${escapeHtml(err?.message || 'Could not load Google Drive files.')}</div>`;
+        }
+      }
+    }
+
+    async function loadDriveBrowserFolders(token) {
+      const q = encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false");
+      const res = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)&orderBy=name&pageSize=100', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      driveBrowserState.folders = data.files || [];
+
+      const selectEl = document.getElementById('drive-browser-folder');
+      if (selectEl) {
+        selectEl.innerHTML =
+          '<option value="ALL">All Photos in My Google Drive</option>' +
+          driveBrowserState.folders
+            .map((f) => `<option value="${escapeHtml(f.id)}">📁 ${escapeHtml(f.name)}</option>`)
+            .join('');
+      }
+    }
+
+    async function loadDriveBrowserFiles(token, folderId) {
+      driveBrowserState.activeFolderId = folderId || 'ALL';
+      const gridEl = document.getElementById('drive-browser-grid');
+      if (gridEl) {
+        gridEl.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-slate-500">Loading photos from folder...</div>';
+      }
+
+      let rawQuery = "mimeType contains 'image/' and trashed=false";
+      if (folderId && folderId !== 'ALL') {
+        rawQuery = `'${folderId}' in parents and ` + rawQuery;
+      }
+      const orderBy = folderId && folderId !== 'ALL' ? 'name' : 'createdTime desc';
+      const url =
+        'https://www.googleapis.com/drive/v3/files?q=' +
+        encodeURIComponent(rawQuery) +
+        '&fields=files(id,name,thumbnailLink,createdTime)&orderBy=' +
+        encodeURIComponent(orderBy) +
+        '&pageSize=100';
+
+      const res = await fetch(url, {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (!res.ok) {
+        throw new Error('Failed to fetch images from Google Drive.');
+      }
+      const data = await res.json();
+      driveBrowserState.files = data.files || [];
+      renderDriveBrowserGrid();
+    }
+
+    async function changeDriveBrowserFolder(folderId) {
+      try {
+        const token = await ensureGoogleDriveAccessToken();
+        await loadDriveBrowserFiles(token, folderId);
+      } catch (err) {
+        showToast(err?.message || 'Could not switch folder.');
+      }
+    }
+
+    function filterDriveBrowserSearch(query) {
+      driveBrowserState.searchQuery = (query || '').trim().toLowerCase();
+      renderDriveBrowserGrid();
+    }
+
+    function getFilteredDriveBrowserFiles() {
+      const q = driveBrowserState.searchQuery;
+      return (driveBrowserState.files || []).filter((f) => !q || (f.name || '').toLowerCase().includes(q));
+    }
+
+    function renderDriveBrowserGrid() {
+      const gridEl = document.getElementById('drive-browser-grid');
+      const countEl = document.getElementById('drive-browser-count-label');
+      const btnEl = document.getElementById('drive-browser-import-btn');
+      if (!gridEl) return;
+
+      const visibleFiles = getFilteredDriveBrowserFiles();
+      const selectedIds = Object.keys(driveBrowserState.selectedMap);
+
+      if (countEl) {
+        countEl.textContent = `Selected: ${selectedIds.length} photo(s) · Showing ${visibleFiles.length}`;
+      }
+      if (btnEl) {
+        btnEl.textContent = selectedIds.length > 0 ? `Import Selected (${selectedIds.length})` : 'Import Selected Photos';
+      }
+
+      if (visibleFiles.length === 0) {
+        gridEl.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-slate-500">No image files found in this folder.</div>';
+        return;
+      }
+
+      gridEl.innerHTML = visibleFiles
+        .map((file) => {
+          const isSelected = !!driveBrowserState.selectedMap[file.id];
+          const thumb = file.thumbnailLink || 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(file.id) + '&sz=w400';
+          return `
+            <div onclick="toggleDriveFileSelection('${escapeHtml(file.id)}')" class="cursor-pointer rounded-xl border-2 overflow-hidden bg-white transition flex flex-col ${
+              isSelected ? 'border-ewha-green ring-2 ring-ewha-green/30 shadow-sm' : 'border-slate-200 hover:border-blue-400'
+            }">
+              <div class="aspect-square bg-slate-900 relative overflow-hidden">
+                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(file.name)}" class="w-full h-full object-cover" />
+                <div class="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow-sm ${
+                  isSelected ? 'bg-ewha-green text-white' : 'bg-white/90 text-slate-500 border border-slate-300'
+                }">
+                  ${isSelected ? '✓' : ''}
+                </div>
+              </div>
+              <div class="p-2 text-[11px] font-semibold text-slate-800 truncate bg-white" title="${escapeHtml(file.name)}">
+                ${escapeHtml(file.name)}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleDriveFileSelection(fileId) {
+      const file = (driveBrowserState.files || []).find((f) => f.id === fileId);
+      if (!file) return;
+      if (driveBrowserState.selectedMap[fileId]) {
+        delete driveBrowserState.selectedMap[fileId];
+      } else {
+        driveBrowserState.selectedMap[fileId] = file;
+      }
+      renderDriveBrowserGrid();
+    }
+
+    function selectAllDriveBrowserFiles(selectFlag) {
+      const visibleFiles = getFilteredDriveBrowserFiles();
+      if (selectFlag) {
+        visibleFiles.forEach((f) => {
+          driveBrowserState.selectedMap[f.id] = f;
+        });
+      } else {
+        driveBrowserState.selectedMap = {};
+      }
+      renderDriveBrowserGrid();
+    }
+
+    async function confirmImportFromDriveBrowser() {
+      const selectedFiles = Object.values(driveBrowserState.selectedMap);
+      if (selectedFiles.length === 0) {
+        showToast('Please select at least one photo from your Google Drive.');
+        return;
+      }
+
+      const btnEl = document.getElementById('drive-browser-import-btn');
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Importing & Sharing...';
+      }
+
+      try {
+        const token = await ensureGoogleDriveAccessToken();
+        let matchedCount = 0;
+        let addedCount = 0;
+
+        for (let i = 0; i < selectedFiles.length; i++) {
+          const f = selectedFiles[i];
+          await makeDriveFilePublic(f.id, token);
+          const imageUrl = 'https://lh3.googleusercontent.com/d/' + f.id;
+          const dateStr = f.createdTime
+            ? f.createdTime.slice(0, 10).replace(/-/g, '.')
+            : new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+
+          if (i === 0 && driveBrowserState.targetGalleryIdx >= 0 && LAB_DATA.galleryItems[driveBrowserState.targetGalleryIdx]) {
+            LAB_DATA.galleryItems[driveBrowserState.targetGalleryIdx].imageUrl = imageUrl;
+            matchedCount++;
+          } else {
+            const lowerName = (f.name || '').toLowerCase();
+            const baseName = lowerName.replace(/\.[^/.]+$/, '');
+            const existingIdx = LAB_DATA.galleryItems.findIndex((g) => {
+              const gTitle = (g.title || '').toLowerCase();
+              const gOrig = (g.originalFilename || '').toLowerCase();
+              const gBase = gTitle.replace(/\.[^/.]+$/, '');
+              return gTitle === lowerName || gOrig === lowerName || gBase === baseName;
+            });
+
+            if (existingIdx >= 0) {
+              LAB_DATA.galleryItems[existingIdx].imageUrl = imageUrl;
+              matchedCount++;
+            } else {
+              LAB_DATA.galleryItems.unshift({
+                id: 'gal-' + Date.now() + '-' + i,
+                category: driveBrowserState.categoryForImport || 'Lab Events',
+                date: dateStr,
+                originalFilename: f.name,
+                title: f.name,
+                caption: 'Laboratory of Molecular Oncology — Ewha Womans University College of Medicine.',
+                visualType: 'retreat',
+                imageUrl
+              });
+              addedCount++;
+            }
+          }
+        }
+
+        persistLabData(`Imported ${selectedFiles.length} photo(s) from Google Drive (${matchedCount} updated, ${addedCount} added).`);
+        closeModal();
+        renderCurrentPage();
+      } catch (err) {
+        showToast(err?.message || 'Error importing photos from Google Drive.');
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Import Selected Photos';
+        }
       }
     }
 
@@ -2402,12 +2726,20 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
-              <!-- Direct Multi-Photo Upload to Google Drive -->
-              <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
+              <!-- Import Multiple Existing Photos from Google Drive -->
+              <button type="button" onclick="openGoogleDriveBrowserModal(-1)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Import from Google Drive</span>
+              </button>
+
+              <!-- Upload New Photos from PC to Google Drive -->
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-xs transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
-                <span>Upload Photos to Google Drive</span>
+                <span>Upload PC → Drive</span>
                 <input type="file" multiple accept="image/*" onchange="handleMultiPhotoDriveUpload(this, -1)" class="hidden" />
               </label>
 
@@ -2467,10 +2799,9 @@
 
                 <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                   <div class="flex items-center gap-1.5">
-                    <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ewha-light hover:bg-ewha-green text-ewha-green hover:text-white border border-ewha-emerald/25 font-semibold transition">
-                      <span>Upload to Drive</span>
-                      <input type="file" accept="image/*" onchange="handleMultiPhotoDriveUpload(this, ${originalIdx})" class="hidden" />
-                    </label>
+                    <button type="button" onclick="openGoogleDriveBrowserModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ewha-light hover:bg-ewha-green text-ewha-green hover:text-white border border-ewha-emerald/25 font-semibold transition">
+                      <span>Pick from Drive</span>
+                    </button>
                     <button type="button" onclick="openQuickDriveLinkModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
                       <span>Link</span>
                     </button>
