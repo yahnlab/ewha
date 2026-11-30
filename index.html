@@ -2607,27 +2607,25 @@
                   </div>
                   <div class="p-5">
                     <div class="flex items-center justify-between gap-2 text-xs mb-2">
-                      <span class="px-2.5 py-0.5 rounded-md bg-ewha-light text-ewha-green font-bold">${escapeHtml(item.category)}</span>
+                      <span class="px-2.5 py-0.5 rounded-md bg-ewha-light text-ewha-green font-bold">
+                        ${escapeHtml(item.category)}
+                      </span>
                       <span class="text-slate-400 font-mono">${escapeHtml(item.date)}</span>
                     </div>
-                    <h2 class="font-serif font-bold text-base text-slate-900 truncate" title="${escapeHtml(item.title)}">
+                    <h2 class="font-serif font-bold text-base text-slate-900 leading-snug break-all">
                       ${escapeHtml(item.title)}
                     </h2>
-                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
                       ${escapeHtml(item.caption)}
                     </p>
                   </div>
                 </div>
 
-                <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="openGoogleDriveBrowserModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ewha-light hover:bg-ewha-green text-ewha-green hover:text-white border border-ewha-emerald/25 font-semibold transition">
-                      <span>Pick from Drive</span>
-                    </button>
-                    <button type="button" onclick="openQuickDriveLinkModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
-                      <span>Link</span>
-                    </button>
-                  </div>
+                <!-- Card Footer Actions -->
+                <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <button type="button" onclick="openQuickDriveGalleryModal(${originalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
+                    <span>Link</span>
+                  </button>
 
                   ${state.isAdmin ? `
                     <div class="flex items-center gap-1.5">
@@ -2635,7 +2633,7 @@
                       <button type="button" onclick="deleteGalleryItem(${originalIdx})" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">Delete</button>
                     </div>
                   ` : `
-                    <button type="button" onclick="openGalleryZoomModal(${originalIdx})" class="text-ewha-green font-semibold hover:underline">
+                    <button type="button" onclick="openGalleryZoomModal(${originalIdx})" class="text-slate-500 hover:text-ewha-green font-semibold">
                       Zoom ↗
                     </button>
                   `}
@@ -2660,13 +2658,13 @@
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">${escapeHtml(item.category)} · ${escapeHtml(item.date)}</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900">${escapeHtml(item.title)}</h3>
+              <h3 class="font-serif text-lg font-bold text-slate-900 break-all">${escapeHtml(item.title)}</h3>
             </div>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
           </div>
-          <div class="rounded-xl overflow-hidden bg-slate-900 max-h-[60vh] flex items-center justify-center">
+          <div class="rounded-xl overflow-hidden bg-slate-900 max-h-[65vh] flex items-center justify-center">
             ${item.imageUrl
-              ? `<img src="${escapeHtml(item.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(item.title)}" class="max-h-[60vh] w-auto object-contain" />`
+              ? `<img src="${escapeHtml(item.imageUrl)}" onerror="handleDriveImgError(this)" alt="${escapeHtml(item.title)}" class="max-h-[65vh] w-auto object-contain" />`
               : `<div class="w-full h-72">${renderScientificIllustration(item.visualType || 'retreat', item.title)}</div>`
             }
           </div>
@@ -2675,75 +2673,79 @@
       `, 'max-w-3xl');
     }
 
-    // Quick Google Drive Link Attachment for any existing Gallery Card
-    function openQuickDriveLinkModal(idx) {
+    function openQuickDriveGalleryModal(idx) {
       const item = LAB_DATA.galleryItems[idx];
       if (!item) return;
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Google Drive Photo Integration</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h3>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Google Drive Share Link</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900 break-all">${escapeHtml(item.title)}</h3>
             </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
           </div>
-
-          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1 leading-relaxed">
-            <div class="font-bold">How to link from Google Drive:</div>
-            <p>1. Right-click your photo in Google Drive → <strong>Share (공유)</strong> → set General access to <strong>Anyone with the link (링크가 있는 모든 사용자)</strong>.</p>
-            <p>2. Click <strong>Copy link (링크 복사)</strong> and paste it below.</p>
-          </div>
-
-          <div class="space-y-2 text-xs">
-            <label class="font-bold text-slate-700 block">Google Drive Share Link</label>
-            <input id="quick-drive-url" type="text" value="${item.imageUrl && !item.imageUrl.startsWith('data:') ? escapeHtml(item.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/1A2B3C.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
-          </div>
-
+          <p class="text-xs text-slate-600 leading-relaxed">
+            In Google Drive, right-click your photo → <strong>Share → Anyone with the link → Copy link</strong>, then paste it below:
+          </p>
+          <input id="quick-drive-url-input" type="text" value="${item.imageUrl && !item.imageUrl.startsWith('data:') ? escapeHtml(item.imageUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-            <button type="button" onclick="saveQuickDriveLink(${idx})" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Connect Google Drive Photo</button>
+            <button type="button" onclick="saveQuickDriveGallery(${idx})" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Connect Photo</button>
           </div>
         </div>
-      `, 'max-w-lg');
+      `, 'max-w-md');
     }
 
-    function saveQuickDriveLink(idx) {
-      const raw = document.getElementById('quick-drive-url')?.value || '';
-      const normalized = normalizeImageUrl(raw);
-      if (!normalized) {
-        showToast('Please paste a valid Google Drive share link.');
-        return;
-      }
-      LAB_DATA.galleryItems[idx].imageUrl = normalized;
-      persistLabData('Google Drive photo linked!');
+    function saveQuickDriveGallery(idx) {
+      const item = LAB_DATA.galleryItems[idx];
+      if (!item) return;
+      const raw = document.getElementById('quick-drive-url-input')?.value || '';
+      item.imageUrl = normalizeImageUrl(raw);
+      persistLabData('Google Drive photo linked to ' + item.title);
       closeModal();
       renderCurrentPage();
     }
 
-    // Batch Google Drive Linker for multiple photos at once
+    // Batch Google Drive Linker for multiple photos at once (No API / No extra signup needed)
     function openBatchDriveGalleryModal() {
+      const defaultCat = state.galleryFilter !== 'All' ? state.galleryFilter : 'Lab Events';
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Unlimited Google Drive Storage</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900">Batch Link Google Drive Photos</h3>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">No API Key · 100% Free Google Drive</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">Paste Multiple Google Drive Photo Links</h3>
             </div>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
           </div>
 
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Paste one entry per line using <code class="bg-slate-100 px-1 py-0.5 rounded">Title | Google Drive Link | Category</code> (or just paste Google Drive links). If the Title matches an existing item (e.g., <code class="bg-slate-100 px-1 py-0.5 rounded">FRRF.jpg</code>), it updates that card automatically; otherwise it creates a new card.
-          </p>
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1 leading-relaxed">
+            <div class="font-bold">How to copy multiple photo links in Google Drive at once:</div>
+            <p>1. Open your Google Drive folder (set folder sharing to <strong>Anyone with the link</strong>).</p>
+            <p>2. Select multiple photos (<kbd class="px-1 py-0.5 bg-white rounded border border-blue-200">Ctrl</kbd> + Click or Drag) → Right-click → <strong>Share → Copy links</strong>.</p>
+            <p>3. Paste directly into the box below (supports comma-separated or line-by-line links).</p>
+          </div>
 
-          <textarea id="batch-drive-textarea" rows="7" placeholder="FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Conferences
-collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
-2026 AACR Poster | https://drive.google.com/file/d/ZZZZ/view?usp=sharing | Conferences" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Default Category for Imported Photos</label>
+              <select id="batch-drive-category" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
+                ${['Microscopy', 'Conferences', 'Lab Events'].map((c) => `<option value="${c}" ${defaultCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Title Prefix (Optional)</label>
+              <input id="batch-drive-prefix" type="text" placeholder="e.g., 2026 AACR Meeting" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+
+          <textarea id="batch-drive-textarea" rows="6" placeholder="Paste copied Google Drive links here (separated by commas or new lines)...
+Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Conferences" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
 
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-            <button type="button" onclick="saveBatchDriveGallery()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Apply Google Drive Links</button>
+            <button type="button" onclick="saveBatchDriveGallery()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Add All Photos to Gallery</button>
           </div>
         </div>
       `, 'max-w-xl');
@@ -2752,15 +2754,31 @@ collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
     function saveBatchDriveGallery() {
       const text = (document.getElementById('batch-drive-textarea')?.value || '').trim();
       if (!text) return;
-      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+      const defaultCategory = document.getElementById('batch-drive-category')?.value || 'Lab Events';
+      const titlePrefix = (document.getElementById('batch-drive-prefix')?.value || '').trim();
+
+      const rawEntries = [];
+      text.split('\n').forEach((line) => {
+        const trimmedLine = line.trim();
+        if (!trimmedLine) return;
+        if (trimmedLine.includes('|')) {
+          rawEntries.push(trimmedLine);
+        } else {
+          trimmedLine.split(',').forEach((chunk) => {
+            const c = chunk.trim();
+            if (c) rawEntries.push(c);
+          });
+        }
+      });
+
       let updatedCount = 0;
       let addedCount = 0;
 
-      lines.forEach((line, i) => {
-        const parts = line.split('|').map((s) => s.trim());
+      rawEntries.forEach((entryStr, i) => {
+        const parts = entryStr.split('|').map((s) => s.trim());
         let title = '';
         let rawUrl = '';
-        let category = 'Lab Events';
+        let category = defaultCategory;
 
         if (parts.length >= 2) {
           title = parts[0];
@@ -2768,7 +2786,8 @@ collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
           if (parts[2]) category = parts[2];
         } else {
           rawUrl = parts[0];
-          title = 'Google Drive Photo #' + (LAB_DATA.galleryItems.length + i + 1);
+          const num = addedCount + 1;
+          title = titlePrefix ? `${titlePrefix} (${num})` : `Lab Photo #${LAB_DATA.galleryItems.length + num}`;
         }
 
         const imgUrl = normalizeImageUrl(rawUrl);
@@ -2785,10 +2804,10 @@ collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
           LAB_DATA.galleryItems.unshift({
             id: 'gal-' + Date.now() + '-' + i,
             category,
-            date: new Date().toISOString().slice(0, 7).replace('-', '.'),
+            date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
             originalFilename: title,
             title,
-            caption: 'Hosted on Google Drive — Laboratory of Molecular Oncology.',
+            caption: 'Laboratory of Molecular Oncology — Ewha Womans University College of Medicine.',
             visualType: 'retreat',
             imageUrl: imgUrl
           });
@@ -2796,7 +2815,7 @@ collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
         }
       });
 
-      persistLabData('Linked ' + (updatedCount + addedCount) + ' Google Drive photo(s).');
+      persistLabData(`Added/updated ${updatedCount + addedCount} Google Drive photo(s).`);
       closeModal();
       renderCurrentPage();
     }
