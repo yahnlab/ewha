@@ -379,7 +379,7 @@
         name: 'Young-Ho Ahn, PhD',
         title: 'Professor, Department of Molecular Medicine',
         institution: 'Ewha Womans University College of Medicine',
-        address: 'Rm 714, 25 Magokdong-ro 2-gil, Ewha Womans University College of Medicine, Gangseo-gu, Seoul 07804, Republic of Korea',
+        address: 'Rm 714, Ewha Womans University College of Medicine, 25 Magokdong-ro 2-gil, Gangseo-gu, Seoul 07804, Republic of Korea',
         email: 'yahn@ewha.ac.kr',
         phoneOffice: '+82-2-6986-6268',
         phoneLab: '+82-2-6986-6041',
@@ -2345,10 +2345,19 @@
     // =========================================================================
     // 9. PAGE 4: PUBLICATION (All 24 Publications + Google Drive PDF Links)
     // =========================================================================
+    const PUBLICATION_TOPICS = [
+      'EMT & Metastasis',
+      'ncRNA Networks',
+      'TME & CAFs',
+      'Therapeutics',
+      'Cell Signaling',
+      'Etc'
+    ];
+
     function renderPublicationPage() {
       const allPubs = LAB_DATA.publications || [];
       const years = ['All', ...Array.from(new Set(allPubs.map((p) => String(p.year)))).sort((a, b) => Number(b) - Number(a))];
-      const topics = ['All', 'EMT & Metastasis', 'ncRNA Networks', 'TME & CAFs', 'Therapeutics'];
+      const topics = ['All', ...PUBLICATION_TOPICS];
 
       const q = state.pubSearchQuery.trim().toLowerCase();
       const filtered = allPubs
@@ -2438,7 +2447,6 @@
                 No publications match the selected filters.
               </div>
             ` : filtered.map(({ pub, originalIdx }) => {
-              const isExpanded = !!state.expandedAbstracts[pub.id];
               return `
                 <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs hover:border-ewha-emerald/40 transition">
                   <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
@@ -2458,26 +2466,9 @@
                       <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                         ${escapeHtml(pub.authors)}
                       </p>
-
-                      ${isExpanded && pub.abstract ? `
-                        <div class="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                          <span class="font-bold text-slate-900 block mb-1">Abstract</span>
-                          ${escapeHtml(pub.abstract)}
-                        </div>
-                      ` : ''}
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
-                      ${pub.abstract ? `
-                        <button type="button" onclick="togglePubAbstract('${escapeHtml(pub.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                          ${isExpanded ? 'Hide Abstract' : 'Abstract'}
-                        </button>
-                      ` : ''}
-                      ${pub.doi ? `
-                        <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ewha-light hover:bg-ewha-green text-ewha-green hover:text-white text-xs font-bold transition">
-                          DOI ↗
-                        </a>
-                      ` : ''}
                       ${pub.pmid ? `
                         <a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pub.pmid)}/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-800 text-slate-700 hover:text-white text-xs font-semibold transition">
                           PubMed ↗
@@ -3432,10 +3423,8 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             authors: '',
             journal: '',
             citation: '',
-            doi: '',
             pmid: '',
-            pdfUrl: '',
-            abstract: ''
+            pdfUrl: ''
           }
         : LAB_DATA.publications[idx];
 
@@ -3454,7 +3443,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
               <div>
                 <label class="font-bold text-slate-700 block mb-1">Topic</label>
                 <select id="ed-pub-topic" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
-                  ${['EMT & Metastasis', 'ncRNA Networks', 'TME & CAFs', 'Therapeutics'].map((t) => `<option value="${t}" ${p.topic === t ? 'selected' : ''}>${t}</option>`).join('')}
+                  ${PUBLICATION_TOPICS.map((t) => `<option value="${t}" ${p.topic === t ? 'selected' : ''}>${t}</option>`).join('')}
                 </select>
               </div>
               <div class="flex items-end pb-2">
@@ -3482,23 +3471,13 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
                 <input id="ed-pub-cit" type="text" value="${escapeHtml(p.citation)}" class="w-full p-2.5 rounded-xl border border-slate-300" />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="font-bold text-slate-700 block mb-1">DOI</label>
-                <input id="ed-pub-doi" type="text" value="${escapeHtml(p.doi)}" placeholder="10.1172/JCI..." class="w-full p-2.5 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-700 block mb-1">PMID</label>
-                <input id="ed-pub-pmid" type="text" value="${escapeHtml(p.pmid)}" placeholder="40454471" class="w-full p-2.5 rounded-xl border border-slate-300" />
-              </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">PMID</label>
+              <input id="ed-pub-pmid" type="text" value="${escapeHtml(p.pmid)}" placeholder="40454471" class="w-full p-2.5 rounded-xl border border-slate-300" />
             </div>
             <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-1">
               <label class="font-bold text-blue-900 block">Google Drive Paper PDF Share Link</label>
               <input id="ed-pub-pdf" type="text" value="${escapeHtml(p.pdfUrl || '')}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-blue-300 bg-white" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Abstract (Optional)</label>
-              <textarea id="ed-pub-abs" rows="3" class="w-full p-2.5 rounded-xl border border-slate-300">${escapeHtml(p.abstract || '')}</textarea>
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
@@ -3510,8 +3489,9 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
     }
 
     function savePublicationEditor(idx) {
+      const existing = idx < 0 ? {} : LAB_DATA.publications[idx];
       const entry = {
-        id: idx < 0 ? 'pub-' + Date.now() : LAB_DATA.publications[idx].id,
+        id: idx < 0 ? 'pub-' + Date.now() : existing.id,
         year: Number(document.getElementById('ed-pub-year')?.value) || new Date().getFullYear(),
         topic: document.getElementById('ed-pub-topic')?.value || 'EMT & Metastasis',
         highlight: !!document.getElementById('ed-pub-hl')?.checked,
@@ -3519,10 +3499,8 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
         authors: document.getElementById('ed-pub-authors')?.value.trim() || '',
         journal: document.getElementById('ed-pub-journal')?.value.trim() || '',
         citation: document.getElementById('ed-pub-cit')?.value.trim() || '',
-        doi: document.getElementById('ed-pub-doi')?.value.trim() || '',
         pmid: document.getElementById('ed-pub-pmid')?.value.trim() || '',
-        pdfUrl: normalizePdfUrl(document.getElementById('ed-pub-pdf')?.value || ''),
-        abstract: document.getElementById('ed-pub-abs')?.value.trim() || ''
+        pdfUrl: normalizePdfUrl(document.getElementById('ed-pub-pdf')?.value || '')
       };
       if (idx < 0) {
         LAB_DATA.publications.unshift(entry);
@@ -3548,9 +3526,9 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
           </div>
           <p class="text-xs text-slate-600">
-            Paste one publication per line using: <code class="bg-slate-100 px-1 py-0.5 rounded">Year | Title | Authors | Journal | Citation | DOI</code>
+            Paste one publication per line using: <code class="bg-slate-100 px-1 py-0.5 rounded">Year | Title | Authors | Journal | Citation | Topic</code>
           </p>
-          <textarea id="bulk-pub-textarea" rows="6" placeholder="2026 | Paper Title | Authors | Journal Name | 2026; 10(1): 1-10 | 10.1000/xyz" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
+          <textarea id="bulk-pub-textarea" rows="6" placeholder="2026 | Paper Title | Authors | Journal Name | 2026; 10(1): 1-10 | Cell Signaling" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
             <button type="button" onclick="saveBulkPubImport()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Import Publications</button>
@@ -3567,6 +3545,7 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
       lines.forEach((line, i) => {
         const parts = line.split('|').map((s) => s.trim());
         if (parts.length >= 2) {
+          const matchedTopic = PUBLICATION_TOPICS.find((t) => t.toLowerCase() === (parts[5] || '').toLowerCase());
           LAB_DATA.publications.unshift({
             id: 'pub-' + Date.now() + '-' + i,
             year: Number(parts[0]) || new Date().getFullYear(),
@@ -3574,12 +3553,10 @@ Or use: FRRF.jpg | https://drive.google.com/file/d/XXXX/view?usp=sharing | Confe
             authors: parts[2] || '',
             journal: parts[3] || '',
             citation: parts[4] || '',
-            doi: parts[5] || '',
             pmid: '',
             pdfUrl: '',
-            topic: 'EMT & Metastasis',
-            highlight: false,
-            abstract: ''
+            topic: matchedTopic || 'EMT & Metastasis',
+            highlight: false
           });
           count++;
         }
