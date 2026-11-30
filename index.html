@@ -861,11 +861,11 @@
       galleryItems: [
         {
           id: 'gal-1',
-          category: 'Microscopy',
+          category: 'Etc',
           date: '2023.07.11',
           originalFilename: '화면 캡처 2023-07-11 165012.png',
           title: '화면 캡처 2023-07-11 165012.png',
-          caption: '3D Co-Culture & Confocal Fluorescence Imaging capture of lung adenocarcinoma and cancer-associated fibroblast dynamics.',
+          caption: '',
           visualType: 'coculture3d',
           imageUrl: ''
         },
@@ -875,7 +875,7 @@
           date: '2023.06',
           originalFilename: 'Scan.jpg',
           title: 'Scan.jpg',
-          caption: 'Symposium Poster & Research Document Scan Archive from the Laboratory of Molecular Oncology.',
+          caption: '',
           visualType: 'conference',
           imageUrl: ''
         },
@@ -885,7 +885,7 @@
           date: '2023.06',
           originalFilename: 'collage.jpg',
           title: 'collage.jpg',
-          caption: 'Laboratory Activities, Seminars & Research Milestones Collage at Ewha Womans University College of Medicine.',
+          caption: '',
           visualType: 'celebration',
           imageUrl: ''
         },
@@ -895,7 +895,7 @@
           date: '2023.05.16',
           originalFilename: 'KakaoTalk_20230516_085708576.jpg',
           title: 'KakaoTalk_20230516_085708576.jpg',
-          caption: 'Spring 2023 Lab Members Gathering at Ewha Womans University Magok Campus (May 16, 2023).',
+          caption: '',
           visualType: 'graduation',
           imageUrl: ''
         },
@@ -905,7 +905,7 @@
           date: '2023.05.09',
           originalFilename: 'KakaoTalk_20230509_100035706.jpg',
           title: 'KakaoTalk_20230509_100035706.jpg',
-          caption: 'Prof. Young-Ho Ahn and Graduate Researchers Group Photo (May 9, 2023).',
+          caption: '',
           visualType: 'retreat',
           imageUrl: ''
         },
@@ -915,7 +915,7 @@
           date: '2023',
           originalFilename: 'FRRF.jpg',
           title: 'FRRF.jpg',
-          caption: 'Ewha Womans University College of Medicine Faculty Research Retreat & Forum (FRRF) — Session I.',
+          caption: '',
           visualType: 'conference',
           imageUrl: ''
         },
@@ -925,7 +925,7 @@
           date: '2023',
           originalFilename: 'FRRF1.jpg',
           title: 'FRRF1.jpg',
-          caption: 'Ewha Womans University College of Medicine Faculty Research Retreat & Forum (FRRF) — Session II.',
+          caption: '',
           visualType: 'retreat',
           imageUrl: ''
         }
@@ -942,7 +942,6 @@
     let LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
     let firebaseDb = null;
     let firebaseAuth = null;
-    let heroAutoSlideTimer = null;
 
     let gdriveConfig = { clientId: '', folderId: '' };
     let gdriveAccessToken = '';
@@ -1014,7 +1013,6 @@
       }
 
       if (firebaseDb) {
-        // Store lightweight JSON (Google Drive URLs + text) and split any local base64 images
         const mediaMap = {};
         const lightweightData = JSON.parse(JSON.stringify(LAB_DATA));
 
@@ -1457,7 +1455,7 @@
             <div class="sm:col-span-3">
               <label class="font-bold text-slate-600 block mb-1">Gallery Category</label>
               <select id="drive-browser-category" onchange="driveBrowserState.categoryForImport = this.value" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-medium">
-                ${['Microscopy', 'Conferences', 'Lab Events'].map((c) => `<option value="${c}" ${driveBrowserState.categoryForImport === c ? 'selected' : ''}>${c}</option>`).join('')}
+                ${['Lab Events', 'Conferences', 'Etc'].map((c) => `<option value="${c}" ${driveBrowserState.categoryForImport === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -1693,7 +1691,7 @@
                 date: dateStr,
                 originalFilename: f.name,
                 title: f.name,
-                caption: 'Laboratory of Molecular Oncology — Ewha Womans University College of Medicine.',
+                caption: '',
                 visualType: 'retreat',
                 imageUrl
               });
@@ -1893,7 +1891,10 @@
       const slides = LAB_DATA.heroSlides || [];
       if (state.slideIndex >= slides.length) state.slideIndex = 0;
       const currentSlide = slides[state.slideIndex] || slides[0];
-      const featuredPubs = (LAB_DATA.publications || []).filter((p) => p.highlight).slice(0, 4);
+      const featuredPubs = (LAB_DATA.publications || [])
+        .filter((p) => p.highlight)
+        .sort((a, b) => Number(b.year || 0) - Number(a.year || 0))
+        .slice(0, 4);
 
       return `
         <div class="page-fade">
@@ -2068,9 +2069,9 @@
                       <p class="text-xs text-slate-500">${escapeHtml(pub.authors)}</p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
-                      ${pub.doi ? `
-                        <a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-light text-slate-700 hover:text-ewha-green text-xs font-semibold transition">
-                          DOI ↗
+                      ${pub.pmid ? `
+                        <a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pub.pmid)}/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ewha-light text-slate-700 hover:text-ewha-green text-xs font-semibold transition">
+                          PubMed ↗
                         </a>
                       ` : ''}
                       ${pub.pdfUrl ? `
@@ -2343,7 +2344,7 @@
     }
 
     // =========================================================================
-    // 9. PAGE 4: PUBLICATION (All 24 Publications + Google Drive PDF Links)
+    // 9. PAGE 4: PUBLICATION (Auto-Sorted by Year Descending + Google Drive PDFs)
     // =========================================================================
     const PUBLICATION_TOPICS = [
       'EMT & Metastasis',
@@ -2362,6 +2363,10 @@
       const q = state.pubSearchQuery.trim().toLowerCase();
       const filtered = allPubs
         .map((pub, originalIdx) => ({ pub, originalIdx }))
+        .sort((a, b) => {
+          const yearDiff = Number(b.pub.year || 0) - Number(a.pub.year || 0);
+          return yearDiff !== 0 ? yearDiff : a.originalIdx - b.originalIdx;
+        })
         .filter(({ pub }) => {
           const matchYear = state.pubYearFilter === 'All' || String(pub.year) === state.pubYearFilter;
           const matchTopic = state.pubTopicFilter === 'All' || pub.topic === state.pubTopicFilter;
