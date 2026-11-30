@@ -97,6 +97,9 @@
         </span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openLogoEditorModal()" class="px-2.5 py-1 rounded-lg bg-ewha-emerald hover:bg-emerald-600 text-white border border-emerald-400/50 font-semibold transition">
+          Lab Logo
+        </button>
         <button type="button" onclick="openGoogleDriveConfigModal()" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white border border-blue-500 font-semibold transition">
           Google Drive Setup
         </button>
@@ -134,8 +137,21 @@
         <!-- Brand / Lab Identity -->
         <button type="button" onclick="navigateTo('HOME')" class="text-left group focus:outline-none">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-ewha-green text-white flex items-center justify-center font-serif font-bold text-lg shadow-xs group-hover:bg-ewha-emerald transition">
-              MO
+            <div id="header-brand-logo" class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-xs group-hover:border-ewha-emerald transition shrink-0">
+              <svg viewBox="0 0 64 64" class="w-9 h-9" aria-label="Ewha Womans University Emblem">
+                <circle cx="32" cy="32" r="29" fill="#00462A" />
+                <circle cx="32" cy="32" r="25.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.7" />
+                <!-- 5-Petal Ewha Pear Blossom Motif -->
+                <g fill="#FFFFFF">
+                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" />
+                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(72 32 32)" />
+                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(144 32 32)" />
+                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(216 32 32)" />
+                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(288 32 32)" />
+                </g>
+                <circle cx="32" cy="32" r="4.2" fill="#00462A" />
+                <circle cx="32" cy="32" r="2.1" fill="#FBBF24" />
+              </svg>
             </div>
             <div>
               <div class="font-serif font-bold text-base sm:text-lg text-slate-900 leading-tight group-hover:text-ewha-green transition">
@@ -268,6 +284,8 @@
     // 1. DEFAULT LABORATORY DATA (Based on yhahn2.wixsite.com/ewha pages)
     // =========================================================================
     const DEFAULT_LAB_DATA = {
+      labLogoUrl: '',
+
       // HOME 7-Slide Microscopy & Co-Culture Showcase
       heroSlides: [
         {
@@ -970,6 +988,8 @@
       } catch (err) {
         console.warn('Firebase config check skipped:', err);
       }
+
+      renderHeaderLogo();
     }
 
     function updateGdriveBadge() {
@@ -1094,6 +1114,7 @@
               try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(LAB_DATA));
               } catch (e) {}
+              renderHeaderLogo();
               renderCurrentPage();
               if (!silent) showToast('Synced latest lab data from Firebase DB.');
             } else if (!silent) {
@@ -3157,7 +3178,87 @@ collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
       LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
       persistLabData('Restored default lab data.');
       closeModal();
+      renderHeaderLogo();
       renderCurrentPage();
+    }
+
+    // Header Brand Logo Renderer & Custom Ewha Logo Uploader
+    function renderHeaderLogo() {
+      const container = document.getElementById('header-brand-logo');
+      if (!container) return;
+      if (LAB_DATA.labLogoUrl) {
+        container.innerHTML = `<img src="${escapeHtml(LAB_DATA.labLogoUrl)}" onerror="handleDriveImgError(this)" alt="Ewha Womans University Logo" class="w-full h-full object-contain p-1" />`;
+      } else {
+        container.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-9 h-9" aria-label="Ewha Womans University Emblem">
+            <circle cx="32" cy="32" r="29" fill="#00462A" />
+            <circle cx="32" cy="32" r="25.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.7" />
+            <g fill="#FFFFFF">
+              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" />
+              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(72 32 32)" />
+              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(144 32 32)" />
+              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(216 32 32)" />
+              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(288 32 32)" />
+            </g>
+            <circle cx="32" cy="32" r="4.2" fill="#00462A" />
+            <circle cx="32" cy="32" r="2.1" fill="#FBBF24" />
+          </svg>
+        `;
+      }
+    }
+
+    let tempLabLogoUrl = '';
+    function openLogoEditorModal() {
+      tempLabLogoUrl = LAB_DATA.labLogoUrl || '';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Header Brand Identity</span>
+              <h3 class="font-serif text-lg font-bold text-slate-900">Change University / Lab Logo</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-xl bg-ewha-light/70 border border-ewha-emerald/25 text-slate-700 leading-relaxed">
+              Upload an official <strong>Ewha Womans University emblem (PNG/SVG/JPG)</strong> from your computer or paste a Google Drive share link. Leave blank to use the default Ewha Pear Blossom crest.
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Upload Logo File from Computer (PNG / SVG / JPG)</label>
+              <input type="file" accept="image/*" onchange="processImageFileInput(this, (url) => { tempLabLogoUrl = url; const u = document.getElementById('ed-lab-logo-url'); if (u) u.value = ''; showToast('Logo file ready to save.'); })" class="w-full text-xs" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Or Paste Image URL / Google Drive Share Link</label>
+              <input id="ed-lab-logo-url" type="text" value="${LAB_DATA.labLogoUrl && !LAB_DATA.labLogoUrl.startsWith('data:') ? escapeHtml(LAB_DATA.labLogoUrl) : ''}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full p-2.5 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button type="button" onclick="resetHeaderLogoToDefault()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Use Default Ewha Crest</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+              <button type="button" onclick="saveLogoEditor()" class="px-4 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-bold">Save Logo</button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function saveLogoEditor() {
+      const urlInput = normalizeImageUrl(document.getElementById('ed-lab-logo-url')?.value || '');
+      LAB_DATA.labLogoUrl = urlInput || tempLabLogoUrl;
+      persistLabData('Header logo updated!');
+      renderHeaderLogo();
+      closeModal();
+    }
+
+    function resetHeaderLogoToDefault() {
+      LAB_DATA.labLogoUrl = '';
+      tempLabLogoUrl = '';
+      persistLabData('Restored default Ewha emblem.');
+      renderHeaderLogo();
+      closeModal();
     }
 
     // 11A. HOME Slide Zoom & Editor
@@ -3792,6 +3893,7 @@ collage.jpg | https://drive.google.com/file/d/YYYY/view?usp=sharing | Lab Events
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       loadInitialData();
+      renderHeaderLogo();
       updateNavButtons();
       renderCurrentPage();
     });
