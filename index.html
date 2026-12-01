@@ -2121,7 +2121,7 @@
 
     // =========================================================================
     // 11. GALLERY PAGE (3 Categories: Lab Events, Conferences, Etc; No description;
-    //     Natural aspect-ratio masonry columns)
+    //     Row-ordered grid with vertical height cap & click-to-zoom full image)
     // =========================================================================
     const GALLERY_CATEGORIES = ['All', 'Lab Events', 'Conferences', 'Etc'];
 
@@ -2365,6 +2365,12 @@
     // =========================================================================
     // 12. ADMIN AUTHENTICATION & CMS EDITOR MODALS
     // =========================================================================
+    function getActiveAdminPasscode() {
+      return (LAB_DATA.adminPasscode && LAB_DATA.adminPasscode.trim())
+        ? LAB_DATA.adminPasscode.trim()
+        : ADMIN_PASSCODE;
+    }
+
     function openAdminLoginModal() {
       if (state.isAdmin) {
         logoutAdmin();
@@ -2389,7 +2395,7 @@
 
     function submitAdminLogin() {
       const val = (document.getElementById('admin-passcode-input')?.value || '').trim();
-      const activePasscode = (LAB_DATA.adminPasscode && LAB_DATA.adminPasscode.trim()) ? LAB_DATA.adminPasscode.trim() : ADMIN_PASSCODE;
+      const activePasscode = getActiveAdminPasscode();
       if (!val || val !== activePasscode) {
         showToast('Incorrect passcode.');
         return;
@@ -2417,7 +2423,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Confirm New Passcode</label>
-            <input id="ed-confirm-passcode" type="password" placeholder="Re-enter new passcode" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+            <input id="ed-confirm-passcode" type="password" placeholder="Re-enter new passcode" onkeydown="if(event.key==='Enter') saveAdminPasscode()" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
@@ -2425,6 +2431,7 @@
           </div>
         </div>
       `, 'max-w-md');
+      setTimeout(() => document.getElementById('ed-new-passcode')?.focus(), 50);
     }
 
     function saveAdminPasscode() {
@@ -2442,21 +2449,6 @@
       saveLabData();
       closeModal();
       showToast('Admin passcode updated and synced!');
-    }
-
-    function submitAdminLogin() {
-      const val = (document.getElementById('admin-passcode-input')?.value || '').trim();
-      if (val !== ADMIN_PASSCODE) {
-        showToast('Incorrect passcode.');
-        return;
-      }
-      state.isAdmin = true;
-      document.getElementById('admin-status-bar')?.classList.remove('hidden');
-      const lbl = document.getElementById('footer-admin-label');
-      if (lbl) lbl.textContent = 'Admin Active';
-      closeModal();
-      renderCurrentPage();
-      showToast('Admin CMS Mode activated.');
     }
 
     function logoutAdmin() {
