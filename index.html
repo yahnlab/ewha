@@ -100,6 +100,9 @@
         <button type="button" onclick="openLogoEditorModal()" class="px-2.5 py-1 rounded-lg bg-ewha-emerald hover:bg-emerald-600 text-white border border-emerald-400/50 font-semibold transition">
           Lab Logo
         </button>
+        <button type="button" onclick="openPasscodeEditorModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium transition">
+          Passcode
+        </button>
         <button type="button" onclick="openGoogleDriveConfigModal()" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white border border-blue-500 font-semibold transition">
           Google Drive Setup
         </button>
@@ -285,6 +288,7 @@
     // =========================================================================
     const DEFAULT_LAB_DATA = {
       labLogoUrl: '',
+      adminPasscode: '',
 
       // HOME 7-Slide Microscopy & Co-Culture Showcase
       heroSlides: [
@@ -967,6 +971,7 @@
       if (!parsed || typeof parsed !== 'object') return base;
       return {
         labLogoUrl: typeof parsed.labLogoUrl === 'string' ? parsed.labLogoUrl : base.labLogoUrl,
+        adminPasscode: typeof parsed.adminPasscode === 'string' ? parsed.adminPasscode : base.adminPasscode,
         heroSlides: Array.isArray(parsed.heroSlides) && parsed.heroSlides.length ? parsed.heroSlides : base.heroSlides,
         researchAreas: Array.isArray(parsed.researchAreas) && parsed.researchAreas.length ? parsed.researchAreas : base.researchAreas,
         pi: parsed.pi && typeof parsed.pi === 'object' ? { ...base.pi, ...parsed.pi } : base.pi,
@@ -2371,14 +2376,72 @@
             <h3 class="font-serif text-lg font-bold text-slate-900">Administrator CMS Mode</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
           </div>
-          <p class="text-xs text-slate-600">Enter lab admin passcode (default: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">ewha2026</code>) to edit slides, PI profile, members, publications, and gallery items.</p>
-          <input id="admin-passcode-input" type="password" value="ewha2026" onkeydown="if(event.key==='Enter') submitAdminLogin()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm" />
+          <p class="text-xs text-slate-600">Enter the administrator passcode to manage slides, PI profile, researchers, publications, and gallery items.</p>
+          <input id="admin-passcode-input" type="password" value="" placeholder="Enter passcode" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitAdminLogin()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm" />
           <div class="flex justify-end gap-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
             <button type="button" onclick="submitAdminLogin()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Enter Admin CMS Mode</button>
           </div>
         </div>
       `, 'max-w-md');
+      setTimeout(() => document.getElementById('admin-passcode-input')?.focus(), 50);
+    }
+
+    function submitAdminLogin() {
+      const val = (document.getElementById('admin-passcode-input')?.value || '').trim();
+      const activePasscode = (LAB_DATA.adminPasscode && LAB_DATA.adminPasscode.trim()) ? LAB_DATA.adminPasscode.trim() : ADMIN_PASSCODE;
+      if (!val || val !== activePasscode) {
+        showToast('Incorrect passcode.');
+        return;
+      }
+      state.isAdmin = true;
+      document.getElementById('admin-status-bar')?.classList.remove('hidden');
+      const lbl = document.getElementById('footer-admin-label');
+      if (lbl) lbl.textContent = 'Admin Active';
+      closeModal();
+      renderCurrentPage();
+      showToast('Admin CMS Mode activated.');
+    }
+
+    function openPasscodeEditorModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">Change Admin Passcode</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-600">Set a new administrator passcode. It will sync automatically across all devices via Firebase.</p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">New Passcode</label>
+            <input id="ed-new-passcode" type="password" placeholder="Enter new passcode (min. 4 characters)" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Confirm New Passcode</label>
+            <input id="ed-confirm-passcode" type="password" placeholder="Re-enter new passcode" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveAdminPasscode()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Passcode</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function saveAdminPasscode() {
+      const next = (document.getElementById('ed-new-passcode')?.value || '').trim();
+      const confirmVal = (document.getElementById('ed-confirm-passcode')?.value || '').trim();
+      if (next.length < 4) {
+        showToast('Passcode must be at least 4 characters.');
+        return;
+      }
+      if (next !== confirmVal) {
+        showToast('Passcodes do not match.');
+        return;
+      }
+      LAB_DATA.adminPasscode = next;
+      saveLabData();
+      closeModal();
+      showToast('Admin passcode updated and synced!');
     }
 
     function submitAdminLogin() {
