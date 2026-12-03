@@ -2205,16 +2205,16 @@
           <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <h1 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Gallery</h1>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openBatchDriveGalleryModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">
-                  Paste Drive Links
-                </button>
-                ${state.isAdmin ? `
+              ${state.isAdmin ? `
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openBatchDriveGalleryModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">
+                    Paste Drive Links
+                  </button>
                   <button type="button" onclick="openGalleryEditorModal(-1)" class="px-3.5 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-semibold shadow-xs transition">
                     + New Post
                   </button>
-                ` : ''}
-              </div>
+                </div>
+              ` : ''}
             </div>
 
             <!-- 3-Category Filter Pills -->
@@ -2328,6 +2328,7 @@
     }
 
     function openBatchDriveGalleryModal() {
+      if (!state.isAdmin) return;
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
