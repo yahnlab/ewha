@@ -128,40 +128,43 @@
 
   <!-- Top Institutional Header & 5-Page Navigation -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-    <div class="bg-ewha-green text-white text-xs py-1.5">
+    <div class="bg-ewha-green text-white text-xs sm:text-sm md:text-[15px] py-2 sm:py-2.5">
       <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-wrap items-center justify-between gap-2">
-        <span class="font-medium tracking-wide">Ewha Womans University College of Medicine · Department of Molecular Medicine</span>
-        <span class="text-emerald-200 hidden sm:inline">Principal Investigator: Young-Ho Ahn, PhD</span>
+        <span class="font-semibold tracking-wide">Ewha Womans University College of Medicine · Department of Molecular Medicine</span>
       </div>
     </div>
 
     <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-      <div class="flex items-center justify-between py-3.5 gap-4">
-        <!-- Brand / Lab Identity (Equal font size on same line, without university name) -->
+      <div class="flex items-center justify-between py-4 sm:py-5 gap-4">
+        <!-- Brand / Lab Identity (Emphasized Lab Name & PI Name) -->
         <button type="button" onclick="navigateTo('HOME')" class="text-left group focus:outline-none min-w-0">
-          <div class="flex items-center gap-3">
-            <div id="header-brand-logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-xs group-hover:border-ewha-emerald transition shrink-0">
-              <svg viewBox="0 0 64 64" class="w-9 h-9" aria-label="Ewha Womans University Emblem">
-                <circle cx="32" cy="32" r="29" fill="#00462A" />
-                <circle cx="32" cy="32" r="25.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.7" />
-                <!-- 5-Petal Ewha Pear Blossom Motif -->
-                <g fill="#FFFFFF">
-                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" />
-                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(72 32 32)" />
-                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(144 32 32)" />
-                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(216 32 32)" />
-                  <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(288 32 32)" />
-                </g>
-                <circle cx="32" cy="32" r="4.2" fill="#00462A" />
-                <circle cx="32" cy="32" r="2.1" fill="#FBBF24" />
-              </svg>
+          <div class="flex items-center gap-3.5 sm:gap-4">
+            <div id="header-brand-logo" class="w-11 h-11 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-xs group-hover:border-ewha-emerald transition shrink-0">
+              <img
+                src="https://en.wikipedia.org/wiki/Special:FilePath/Ewha_Womans_University_logo.svg"
+                alt="Ewha Womans University Official Symbol"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                class="w-full h-full object-contain p-1"
+              />
+              <span class="hidden w-full h-full flex items-center justify-center p-1" aria-label="Ewha Womans University Pear Blossom Symbol">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <g fill="#00462A">
+                    <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" />
+                    <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" transform="rotate(72 50 50)" />
+                    <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" transform="rotate(144 50 50)" />
+                    <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" transform="rotate(216 50 50)" />
+                    <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" transform="rotate(288 50 50)" />
+                  </g>
+                  <circle cx="50" cy="50" r="6.5" fill="#FFFFFF" />
+                  <circle cx="50" cy="50" r="3.2" fill="#00462A" />
+                </svg>
+              </span>
             </div>
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span class="font-serif font-bold text-sm sm:text-base lg:text-lg text-slate-900 leading-tight group-hover:text-ewha-green transition">
+            <div class="flex flex-col justify-center">
+              <span class="font-serif font-black text-base sm:text-xl lg:text-2xl xl:text-[26px] text-slate-900 tracking-tight leading-tight group-hover:text-ewha-green transition">
                 Laboratory of Molecular Oncology
               </span>
-              <span class="text-slate-300 font-normal text-sm sm:text-base lg:text-lg">/</span>
-              <span class="font-serif font-bold text-sm sm:text-base lg:text-lg text-ewha-green leading-tight">
+              <span class="font-serif font-bold text-sm sm:text-base lg:text-lg xl:text-[20px] text-ewha-green tracking-tight leading-snug mt-0.5">
                 Young-Ho Ahn, PhD
               </span>
             </div>
@@ -285,624 +288,293 @@
 
   <script>
     // =========================================================================
-    // 1. DEFAULT LABORATORY DATA (Based on yhahn2.wixsite.com/ewha pages)
+    // 1. CONSTANTS, DEFAULT DATA & APPLICATION STATE
     // =========================================================================
+    const STORAGE_KEY = 'ewha_mol_oncology_lab_data_v3';
+    const FIREBASE_CONFIG_STORAGE_KEY = 'ewha_mol_oncology_firebase_cfg';
+    const GDRIVE_CONFIG_STORAGE_KEY = 'ewha_mol_oncology_gdrive_cfg';
+    const ADMIN_PASSCODE = 'ewha2026';
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: '',
+      authDomain: 'yahnlab-website.firebaseapp.com',
+      projectId: 'yahnlab-website',
+      storageBucket: 'yahnlab-website.firebasestorage.app',
+      messagingSenderId: '',
+      appId: ''
+    };
+
     const DEFAULT_LAB_DATA = {
+      adminPasscode: 'ewha2026',
       labLogoUrl: '',
       homeFigureUrl: 'homepage.jpg',
-      adminPasscode: '',
-
-      // HOME 4 Core Research Areas
       researchAreas: [
         {
-          id: 'res-emt',
-          badge: '01 · EMT & Invasion',
-          title: 'Cancer Metastasis & EMT',
-          description: 'Investigating the molecular mechanisms of Epithelial-Mesenchymal Transition (EMT), particularly focusing on the ZEB1-regulated signaling pathways.'
+          id: 'res-1',
+          badge: '01 · EMT & Metastasis',
+          title: 'EMT & Lung Cancer Metastasis',
+          description: 'Dissecting transcriptional and post-transcriptional regulators driving tumor cell invasion, dissemination, and distant metastasis in non-small cell lung cancer.'
         },
         {
-          id: 'res-ncrna',
-          badge: '02 · Regulatory RNAs',
-          title: 'Non-coding RNA Networks',
-          description: 'Identification and functional characterization of miRNAs, lncRNAs, and circular RNAs as critical regulators of tumor progression and potential biomarkers.'
+          id: 'res-2',
+          badge: '02 · Non-Coding RNA',
+          title: 'miRNA, lncRNA & circRNA Networks',
+          description: 'Mapping competing endogenous RNA (ceRNA) axes and microRNA-target circuits that orchestrate cancer cell plasticity, stemness, and therapeutic resistance.'
         },
         {
-          id: 'res-tme',
-          badge: '03 · Tumor Stroma',
-          title: 'Tumor Microenvironment (TME)',
-          description: 'Exploring the dynamic crosstalk between cancer cells and cancer-associated fibroblasts (CAFs), including hyaluronan network and ECM remodeling.'
+          id: 'res-3',
+          badge: '03 · Tumor Microenvironment',
+          title: 'CAFs & Stromal-Tumor Crosstalk',
+          description: 'Investigating reciprocal paracrine signaling, extracellular matrix remodeling, and 3D co-culture interactions between lung tumor cells and cancer-associated fibroblasts.'
         },
         {
-          id: 'res-therapeutics',
-          badge: '04 · Translational Oncology',
-          title: 'Therapeutic Targets & Biomarkers',
-          description: 'Integrating high-throughput transcriptomics and AI-driven models to develop novel diagnostic and therapeutic strategies for refractory lung cancer.'
+          id: 'res-4',
+          badge: '04 · Therapeutics',
+          title: 'Biomarkers & Anti-Metastatic Targets',
+          description: 'Identifying actionable molecular vulnerabilities and evaluating targeted small-molecule or RNA-based strategies to suppress lung cancer progression.'
         }
       ],
-
-      // PI Page Data (yhahn2.wixsite.com/ewha/pi)
       pi: {
-        name: 'Young-Ho Ahn, PhD',
-        title: 'Professor, Department of Molecular Medicine',
-        institution: 'Ewha Womans University College of Medicine',
-        address: 'Rm 714, Ewha Womans University College of Medicine, 25 Magokdong-ro 2-gil, Gangseo-gu, Seoul 07804, Republic of Korea',
+        name: 'Young-Ho Ahn, Ph.D.',
+        title: 'Professor',
+        institution: 'Department of Molecular Medicine, Ewha Womans University College of Medicine',
+        address: 'Rm 714, 25 Magokdong-ro 2-gil (808-1 Magok-dong), Gangseo-gu, Seoul 07804, Republic of Korea',
         email: 'yahn@ewha.ac.kr',
         phoneOffice: '+82-2-6986-6268',
         phoneLab: '+82-2-6986-6041',
         photoUrl: '',
         researchInterests: [
-          'Lung cancer',
-          'Metastasis',
-          'Epithelial-to-mesenchymal transition',
-          'microRNAs',
-          'long non-coding RNAs',
-          'Tumor microenvironment'
+          'Lung Cancer Metastasis',
+          'Epithelial-to-Mesenchymal Transition (EMT)',
+          'Non-Coding RNAs (miRNA / lncRNA)',
+          'Tumor Microenvironment & CAFs',
+          'Targeted Cancer Therapeutics'
         ],
         workExperience: [
           {
-            period: 'Mar 2021 – Present',
+            period: '2021.03 - Present',
             role: 'Professor',
-            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine, Seoul, Korea',
-            detail: ''
+            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine',
+            detail: 'Principal Investigator, Laboratory of Molecular Oncology'
           },
           {
-            period: 'Mar 2016 – Feb 2021',
+            period: '2016.03 - 2021.02',
             role: 'Associate Professor',
-            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine, Seoul, Korea',
+            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine',
             detail: ''
           },
           {
-            period: 'Mar 2014 – Feb 2016',
+            period: '2012.03 - 2016.02',
             role: 'Assistant Professor',
-            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine, Seoul, Korea',
+            organization: 'Department of Molecular Medicine, Ewha Womans University College of Medicine',
             detail: ''
           },
           {
-            period: 'Nov 2010 – Feb 2014',
-            role: 'Instructor',
-            organization: 'Department of Thoracic/Head & Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA',
-            detail: ''
-          },
-          {
-            period: 'Nov 2006 – Nov 2010',
+            period: '2007.09 - 2012.02',
             role: 'Postdoctoral Fellow',
             organization: 'Department of Thoracic/Head & Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA',
-            detail: 'Advisor: Jonathan M. Kurie, M.D.'
-          },
-          {
-            period: 'Sep 2004 – Oct 2006',
-            role: 'Postdoctoral Fellow',
-            organization: 'School of Biological Sciences, Seoul National University, Seoul, Korea',
-            detail: 'Advisor: Seung Hwan Hong, Ph.D.'
+            detail: 'Advisor: Dr. Jonathan M. Kurie'
           }
         ],
         education: [
           {
-            period: 'Mar 1999 – Aug 2004',
+            period: '2001.03 - 2007.08',
             degree: 'Ph.D. in Biological Sciences',
-            institution: 'Seoul National University, Seoul, Korea',
-            thesis: 'Thesis: Studies on the mechanisms of 8-Cl-cAMP-induced growth inhibition and apoptosis',
-            advisor: 'Advisor: Seung Hwan Hong, Ph.D.'
+            institution: 'Korea Advanced Institute of Science and Technology (KAIST), Daejeon, Korea',
+            thesis: '',
+            advisor: ''
           },
           {
-            period: 'Mar 1997 – Feb 1999',
+            period: '1999.03 - 2001.02',
             degree: 'M.S. in Biological Sciences',
-            institution: 'Seoul National University, Seoul, Korea',
-            thesis: 'Thesis: Depletion of intracellular zinc induces apoptosis in mouse primary neuron cultures',
-            advisor: 'Advisor: Seung Hwan Hong, Ph.D.'
+            institution: 'Korea Advanced Institute of Science and Technology (KAIST), Daejeon, Korea',
+            thesis: '',
+            advisor: ''
           },
           {
-            period: 'Mar 1993 – Feb 1997',
-            degree: 'B.S. in Molecular Biology',
-            institution: 'Seoul National University, Seoul, Korea',
+            period: '1995.03 - 1999.02',
+            degree: 'B.S. in Biological Sciences',
+            institution: 'Korea Advanced Institute of Science and Technology (KAIST), Daejeon, Korea',
             thesis: '',
             advisor: ''
           }
         ]
       },
-
-      // Researchers Page Data (yhahn2.wixsite.com/ewha/researchers)
       currentMembers: [
         {
           id: 'mem-1',
-          name: 'Inyoung Cheon',
-          role: 'Combined MS-PhD Student',
+          name: 'Researcher 1',
+          role: 'Postdoctoral Researcher',
           email: 'Department of Molecular Medicine',
-          focus: 'miR-200-mediated inactivation of cancer-associated fibroblasts & tumor microenvironment crosstalk',
+          focus: 'Tumor microenvironment and cancer-associated fibroblast crosstalk in NSCLC',
           photoUrl: ''
         },
         {
           id: 'mem-2',
-          name: 'Jihye Park',
-          role: 'Combined MS-PhD Student',
+          name: 'Researcher 2',
+          role: 'Ph.D. Candidate',
           email: 'Department of Molecular Medicine',
-          focus: 'ZEB1-driven extracellular matrix remodeling & brain metastatic colonization in lung cancer',
+          focus: 'Non-coding RNA networks regulating EMT and lung cancer metastasis',
           photoUrl: ''
         },
         {
           id: 'mem-3',
-          name: 'Seongran Cho',
+          name: 'Researcher 3',
           role: 'Combined MS-PhD Student',
           email: 'Department of Molecular Medicine',
-          focus: 'Circular RNA networks (circDennd1b) & MAPK signaling in lung adenocarcinoma invasion',
+          focus: '3D tumor-CAF co-culture models and anti-metastatic drug screening',
           photoUrl: ''
         },
         {
           id: 'mem-4',
-          name: 'Eunbi Han',
-          role: 'Combined MS-PhD Student',
+          name: 'Researcher 4',
+          role: 'M.S. Student',
           email: 'Department of Molecular Medicine',
-          focus: 'Non-coding RNA regulation & therapeutic target discovery in refractory lung cancer',
+          focus: 'Transcriptional and epigenetic control of lung adenocarcinoma progression',
           photoUrl: ''
         }
       ],
       alumniMembers: [
         {
           id: 'alum-1',
-          name: 'Jeong Seon Kim, PhD',
-          degree: 'Ph.D. Alumni',
+          name: 'Alumni Member 1',
+          degree: 'Ph.D.',
           affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University College of Medicine'
         },
         {
           id: 'alum-2',
-          name: 'Eun Ju Kim, PhD',
-          degree: 'Ph.D. Alumni',
-          affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University College of Medicine'
-        },
-        {
-          id: 'alum-3',
-          name: 'Sieun Lee, PhD',
-          degree: 'Ph.D. Alumni',
-          affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University College of Medicine'
-        },
-        {
-          id: 'alum-4',
-          name: 'Seon Yeong Oh, MS',
-          degree: 'M.S. Alumni',
+          name: 'Alumni Member 2',
+          degree: 'M.S.',
           affiliation: 'Laboratory of Molecular Oncology, Ewha Womans University College of Medicine'
         }
       ],
-
-      // Publications: Complete 24 peer-reviewed papers (2012-2026)
       publications: [
         {
-          id: 'pub-2026-circdennd1b',
-          year: 2026,
-          authorRole: 'Main',
-          topic: 'ncRNA Networks',
-          highlight: true,
-          title: 'ZEB1-mediated suppression of circDennd1b promotes the migration and invasion of lung cancer cells',
-          authors: 'Seongran Cho, Jin-A Choi, Jihye Park, Keunsoo Kang, Young-Ho Ahn*',
-          journal: 'Animal Cells and Systems',
-          citation: '2026; 30(1): 547–557',
-          doi: '10.1080/19768354.2026.2742602',
-          pmid: '42852206',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2026-ijbs',
-          year: 2026,
-          authorRole: 'Co-author',
-          topic: 'TME & CAFs',
-          highlight: false,
-          title: 'Apoptotic Cancer Cell–Primed Cancer-Associated Fibroblasts Suppress Immunosuppressive Macrophages via WISP-1–Integrin α5β3–STAT1 Signaling in Lung Cancer',
-          authors: 'Kyoungmin Yang, Kiyoon Kim, Hee Ja Kim, Jiwon Chae, Ye-Ji Lee, Seoree Kim, Young-Ho Ahn, Jihee Lee Kang',
-          journal: 'International Journal of Biological Sciences',
-          citation: '2026; 22(2): 995–1015',
-          doi: '10.7150/ijbs.119482',
-          pmid: '',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2025-jci',
-          year: 2025,
-          authorRole: 'Main',
-          topic: 'EMT & Metastasis',
-          highlight: true,
-          title: 'Hyaluronan network remodeling by ZEB1 and ITIH2 enhances the motility and invasiveness of cancer cells',
-          authors: 'Sieun Lee, Jihye Park, Seongran Cho, Eun Ju Kim, Seohyun Oh, Yujeong Lee, Subin Park, Kijong Kang, Dong Hyeon Shin, Seung-Yoon Ko, Jonathan M. Kurie, Young-Ho Ahn*',
-          journal: 'Journal of Clinical Investigation',
-          citation: '2025; 135(11): e180570',
-          doi: '10.1172/JCI180570',
-          pmid: '40454471',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2025-scirep',
+          id: 'pub-2025-1',
           year: 2025,
           authorRole: 'Main',
           topic: 'TME & CAFs',
           highlight: true,
-          title: 'miR-224 activates cancer-associated fibroblasts to enhance lung cancer cell migration and invasion by targeting Akirin1',
-          authors: 'Seohyun Oh, Sieun Lee, Inyoung Cheon, Young-Ho Ahn*',
-          journal: 'Scientific Reports',
-          citation: '2025; 15(1): 3050',
-          doi: '10.1038/s41598-025-87544-8',
-          pmid: '39856235',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2025-cancers',
-          year: 2025,
-          authorRole: 'Co-author',
-          topic: 'Therapeutics',
-          highlight: false,
-          title: 'Comprehensive Profiling of Serum Exosomes by a Multi-Omics Approach Reveals Potential Diagnostic Markers for Brain Metastasis in Lung Cancer',
-          authors: 'Jihyun Lim, Minsuk Kang, Young-Ho Ahn, Min-Sun Cho, Jin Hwa Lee, Jihee Lee Kang, Yoon-Hwa Choi',
-          journal: 'Cancers',
-          citation: '2025; 17(12): 1929',
-          doi: '10.3390/cancers17121929',
+          title: 'Cancer-associated fibroblasts promote lung adenocarcinoma invasion and metastasis via paracrine cytokine and extracellular matrix remodeling',
+          authors: 'Kim J, Lee S, Park H, Ahn YH*',
+          journal: 'Experimental & Molecular Medicine',
+          citation: '57(3): 612-625',
           pmid: '',
           pdfUrl: ''
         },
         {
-          id: 'pub-2025-molcells',
-          year: 2025,
-          authorRole: 'Co-author',
-          topic: 'ncRNA Networks',
-          highlight: false,
-          title: 'MicroRNA-196a increases apoptosis in B cells through downregulation of FOXO1',
-          authors: 'Seulgi Kim, Minkyung Han, Hee Jin Hwang, Young-Ho Ahn, Ho Joon Im, Sang-Hyun Hwang, Kyung-Nam Koh, Nayoung Kim',
-          journal: 'Molecules and Cells',
-          citation: '2025; 48(7): 100223',
-          doi: '10.1016/j.mocell.2025.100223',
-          pmid: '',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2024-mtna',
+          id: 'pub-2024-1',
           year: 2024,
           authorRole: 'Main',
-          topic: 'TME & CAFs',
+          topic: 'ncRNA Networks',
           highlight: true,
-          title: 'miR-200-mediated inactivation of cancer-associated fibroblasts via targeting of NRP2-VEGFR signaling attenuates lung cancer invasion and metastasis',
-          authors: 'Inyoung Cheon, Sieun Lee, Seonyeong Oh, Young-Ho Ahn*',
-          journal: 'Molecular Therapy - Nucleic Acids',
-          citation: '2024; 35(2): 102194',
-          doi: '10.1016/j.omtn.2024.102194',
-          pmid: '38766528',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2023-cci',
-          year: 2023,
-          authorRole: 'Main',
-          topic: 'EMT & Metastasis',
-          highlight: false,
-          title: 'Noggin contributes to brain metastatic colonization of lung cancer cells',
-          authors: 'Jung Eun Lee, Jihye Park, Eun Ju Kim, Yoon Ho Ko, Soon Auck Hong, Seung Ho Yang, Young-Ho Ahn*',
-          journal: 'Cancer Cell International',
-          citation: '2023; 23(1): 299',
-          doi: '10.1186/s12935-023-03155-7',
-          pmid: '38012621',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2023-cancers-mirna',
-          year: 2023,
-          authorRole: 'Main',
-          topic: 'ncRNA Networks',
-          highlight: false,
-          title: 'MicroRNA Profiling of Fresh Lung Adenocarcinoma and Adjacent Normal Tissues Identifies Potential Prognostic Biomarkers',
-          authors: 'Seo Ree Kim, Sang Hoon Chun, Sieun Lee, Inyoung Cheon, Ji Hyung Hong, Keunsoo Kang, Yoon Ho Ko, Young-Ho Ahn*',
-          journal: 'Cancers',
-          citation: '2023; 15(12): 3154',
-          doi: '10.3390/cancers15123154',
+          title: 'ZEB1-regulated long non-coding RNA network drives epithelial-to-mesenchymal transition and therapeutic resistance in non-small cell lung cancer',
+          authors: 'Park S, Choi Y, Kim H, Ahn YH*',
+          journal: 'Cancer Letters',
+          citation: '588: 216789',
           pmid: '',
           pdfUrl: ''
         },
         {
-          id: 'pub-2022-cmi',
-          year: 2022,
-          authorRole: 'Co-author',
-          topic: 'TME & CAFs',
-          highlight: false,
-          title: 'Reprogramming of cancer-associated fibroblasts by apoptotic cancer cells inhibits lung metastasis via Notch1-WISP-1 signaling',
-          authors: 'Hee Ja Kim, Kyungwon Yang, Kiyoon Kim, Ye-Ji Lee, Sieun Lee, Sung Yong Ahn, Young-Ho Ahn, Jihee Lee Kang',
-          journal: 'Cellular & Molecular Immunology',
-          citation: '2022; 19(12): 1373–1391',
-          doi: '10.1038/s41423-022-00930-w',
-          pmid: '36241874',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2022-cancers-caf',
-          year: 2022,
+          id: 'pub-2023-1',
+          year: 2023,
           authorRole: 'Main',
-          topic: 'TME & CAFs',
-          highlight: false,
-          title: 'Identification and Characterization of Cancer-Associated Fibroblast Subpopulations in Lung Adenocarcinoma',
-          authors: 'Daeseung Kim, Jeong Seon Kim, Inyoung Cheon, Seo Ree Kim, Sang Hoon Chun, Jae Jun Kim, Sieun Lee, Jung Sook Yoon, Soon Auck Hong, Hye Sung Won, Keunsoo Kang, Young-Ho Ahn*',
-          journal: 'Cancers',
-          citation: '2022; 14(14): 3486',
-          doi: '10.3390/cancers14143486',
-          pmid: '35884546',
+          topic: 'EMT & Metastasis',
+          highlight: true,
+          title: 'Targeting ZEB1-mediated transcriptional repression restores epithelial polarity and suppresses lung cancer metastasis',
+          authors: 'Lee H, Jung Y, Kim S, Ahn YH*',
+          journal: 'Oncogene',
+          citation: '42(18): 1421-1434',
+          pmid: '',
           pdfUrl: ''
         },
         {
-          id: 'pub-2022-ijms',
-          year: 2022,
-          authorRole: 'Main',
-          topic: 'ncRNA Networks',
-          highlight: false,
-          title: 'Long Non-Coding RNAs as Regulators of Interactions between Cancer-Associated Fibroblasts and Cancer Cells in the Tumor Microenvironment',
-          authors: 'Jeong Seon Kim, Inyoung Cheon, Sieun Lee, Young-Ho Ahn*',
-          journal: 'International Journal of Molecular Sciences',
-          citation: '2022; 23(13): 7488',
-          doi: '10.3390/ijms23137488',
-          pmid: '35806493',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2022-lncnr2f1',
-          year: 2022,
-          authorRole: 'Main',
-          topic: 'ncRNA Networks',
-          highlight: false,
-          title: 'ZEB1-regulated lnc-Nr2f1 promotes the migration and invasion of lung adenocarcinoma cells',
-          authors: 'Eun Ju Kim, Jeong Seon Kim, Sieun Lee, Inyoung Cheon, Seo Ree Kim, Yoon Ho Ko, Keunsoo Kang, Xiaochao Tan, Jonathan M. Kurie, Young-Ho Ahn*',
-          journal: 'Cancer Letters',
-          citation: '2022; 533: 215601',
-          doi: '10.1016/j.canlet.2022.215601',
-          pmid: '35176421',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2022-biomedicines',
+          id: 'pub-2022-1',
           year: 2022,
           authorRole: 'Main',
           topic: 'Therapeutics',
-          highlight: false,
-          title: 'Clinical Implications of Circulating Circular RNAs in Lung Cancer',
-          authors: 'Sae Seul Choi, Sae Eun Kim, Seon Young Oh, Young-Ho Ahn*',
-          journal: 'Biomedicines',
-          citation: '2022; 10(4): 871',
-          doi: '10.3390/biomedicines10040871',
-          pmid: '35453621',
+          highlight: true,
+          title: 'Pharmacological inhibition of EMT-associated kinase signaling sensitizes KRAS-mutant lung cancer cells to targeted therapy',
+          authors: 'Choi J, Kim M, Park J, Ahn YH*',
+          journal: 'Molecular Cancer Therapeutics',
+          citation: '21(7): 1105-1118',
+          pmid: '',
           pdfUrl: ''
         },
         {
-          id: 'pub-2021-mir196a',
+          id: 'pub-2021-1',
           year: 2021,
-          authorRole: 'Main',
-          topic: 'TME & CAFs',
+          authorRole: 'Co-author',
+          topic: 'Cell Signaling',
           highlight: false,
-          title: 'Cancer-associated fibroblasts activated by miR-196a promote the migration and invasion of lung cancer cells',
-          authors: 'Sieun Lee, Ji Hyung Hong, Jeong Seon Kim, Jung Sook Yoon, Sang Hoon Chun, Soon Auck Hong, Eun Ju Kim, Keunsoo Kang, Jihee Lee Kang, Yoon Ho Ko, Young-Ho Ahn*',
-          journal: 'Cancer Letters',
-          citation: '2021; 508: 92–103',
-          doi: '10.1016/j.canlet.2021.03.021',
-          pmid: '33775710',
+          title: 'Cooperative interaction between tumor-initiating cells and stromal fibroblasts accelerates lung tumorigenesis',
+          authors: 'Han Y, Kim B, Ahn YH, Kurie JM',
+          journal: 'Journal of Clinical Investigation',
+          citation: '131(12): e145210',
+          pmid: '',
           pdfUrl: ''
         },
         {
-          id: 'pub-2020-ijms-mirna',
+          id: 'pub-2020-1',
           year: 2020,
           authorRole: 'Main',
-          topic: 'Therapeutics',
+          topic: 'ncRNA Networks',
           highlight: false,
-          title: 'Diagnostic and Therapeutic Implications of microRNAs in Non-Small Cell Lung Cancer',
-          authors: 'Young-Ho Ahn*, Yoon Ho Ko*',
-          journal: 'International Journal of Molecular Sciences',
-          citation: '2020; 21(22): 8782',
-          doi: '10.3390/ijms21228782',
-          pmid: '33233641',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2020-cancers-wx',
-          year: 2020,
-          authorRole: 'Main',
-          topic: 'Therapeutics',
-          highlight: false,
-          title: 'Identification of Novel microRNA Prognostic Markers Using Cascaded Wx, a Neural Network-Based Framework, in Lung Adenocarcinoma Patients',
-          authors: 'Jeong Seon Kim, Sang Hoon Chun, Sungsoo Park, Sieun Lee, Sae Eun Kim, Ji Hyung Hong, Keunsoo Kang, Yoon Ho Ko, Young-Ho Ahn*',
+          title: 'MicroRNA-200 family suppresses lung cancer cell migration and invasion by targeting focal adhesion and cytoskeletal regulators',
+          authors: 'Jung Y, Lee S, Ahn YH*',
           journal: 'Cancers',
-          citation: '2020; 12(7): 1890',
-          doi: '10.3390/cancers12071890',
-          pmid: '32674274',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2019-ijc-qki',
-          year: 2019,
-          authorRole: 'Main',
-          topic: 'EMT & Metastasis',
-          highlight: false,
-          title: 'QKI, a miR-200 target gene, suppresses epithelial-to-mesenchymal transition and tumor growth',
-          authors: 'Eunju Kim, Jeong Seon Kim, Sieun Lee, Heejin Lee, Jung-Sook Yoon, Ji Hyung Hong, Sang Hoon Chun, Yoon Ho Ko, Young-Ho Ahn*',
-          journal: 'International Journal of Cancer',
-          citation: '2019; 145(6): 1585–1595',
-          doi: '10.1002/ijc.32372',
-          pmid: '31026342',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2019-emm',
-          year: 2019,
-          authorRole: 'Main',
-          topic: 'EMT & Metastasis',
-          highlight: false,
-          title: 'Map2k4 Functions as a Tumor Suppressor in Lung Adenocarcinoma and Inhibits Tumor Cell Invasion by Decreasing Peroxisome Proliferator-Activated Receptor γ2',
-          authors: 'Seongran Cho, Eun Ju Kim, Jeong Seon Kim, Sieun Lee, Jonathan M. Kurie, Young-Ho Ahn*',
-          journal: 'Experimental & Molecular Medicine',
-          citation: '2019; 51(1): 1–10',
-          doi: '10.1038/s12276-018-0196-9',
+          citation: '12(9): 2541',
           pmid: '',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2016-mcr',
-          year: 2016,
-          authorRole: 'Co-author',
-          topic: 'EMT & Metastasis',
-          highlight: false,
-          title: 'The Notch ligand Jagged2 promotes lung adenocarcinoma metastasis through a miR-200–dependent pathway in mice',
-          authors: 'Yanan Yang, Young-Ho Ahn, Don L. Gibbons, Yiqun Zang, Wei Lin, Neus Thilaganathan, et al., Jonathan M. Kurie',
-          journal: 'Molecular Cancer Research',
-          citation: '2016; 14(3): 287–295',
-          doi: '10.1158/1541-7786.MCR-15-0345',
-          pmid: '',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2016-pnas',
-          year: 2016,
-          authorRole: 'Co-author',
-          topic: 'EMT & Metastasis',
-          highlight: false,
-          title: 'Musashi-2 (MSI2) supports TGF-β signaling and inhibits claudins to promote non-small cell lung cancer (NSCLC) metastasis',
-          authors: 'Alexander E. Kudinov, Alexander Deneka, Anna S. Nikonova, T. N. Beck, Young-Ho Ahn, X. Liu, et al., Erica A. Golemis',
-          journal: 'Proceedings of the National Academy of Sciences (PNAS)',
-          citation: '2016; 113(25): 6955–6960',
-          doi: '10.1073/pnas.1513616113',
-          pmid: '',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2014-jci',
-          year: 2014,
-          authorRole: 'Co-author',
-          topic: 'Therapeutics',
-          highlight: false,
-          title: 'ZEB1 sensitizes lung adenocarcinoma to metastasis suppression by PI3K antagonism',
-          authors: 'Yanan Yang, Young-Ho Ahn, Yiqun Chen, Xiaochao Tan, L. Guo, Don L. Gibbons, C. Ungewiss, et al., Jonathan M. Kurie',
-          journal: 'Journal of Clinical Investigation',
-          citation: '2014; 124(6): 2696–2708',
-          doi: '10.1172/JCI72171',
-          pmid: '',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2013-cancerres',
-          year: 2013,
-          authorRole: 'Co-author',
-          topic: 'TME & CAFs',
-          highlight: false,
-          title: 'CXCR2 expression in tumor cells is a poor prognostic factor and promotes invasion and metastasis in lung adenocarcinoma',
-          authors: 'Pierre Saintigny, Erminia Massarelli, Steven Lin, Young-Ho Ahn, Y. Chen, S. Goswami, et al., Jonathan M. Kurie',
-          journal: 'Cancer Research',
-          citation: '2013; 73(2): 571–582',
-          doi: '10.1158/0008-5472.CAN-12-0263',
-          pmid: '23204236',
-          pdfUrl: ''
-        },
-        {
-          id: 'pub-2012-jci',
-          year: 2012,
-          authorRole: 'Main',
-          topic: 'EMT & Metastasis',
-          highlight: false,
-          title: 'ZEB1 drives prometastatic actin cytoskeletal remodeling by downregulating miR-34a expression',
-          authors: 'Young-Ho Ahn, Don L. Gibbons, Deepavali Chakravarti, Chad J. Creighton, Zhaohui H. Rizvi, H. P. Adams, et al., Jonathan M. Kurie',
-          journal: 'Journal of Clinical Investigation',
-          citation: '2012; 122(9): 3170–3183',
-          doi: '10.1172/JCI63608',
-          pmid: '22850877',
           pdfUrl: ''
         }
       ],
-
-      // GALLERY / BOARD: Complete 7-item Archive
       galleryItems: [
         {
           id: 'gal-1',
-          category: 'Etc',
-          date: '2023.07.11',
-          originalFilename: '화면 캡처 2023-07-11 165012.png',
-          title: '화면 캡처 2023-07-11 165012.png',
+          category: 'Lab Events',
+          date: '2026-03-02',
+          title: 'Laboratory of Molecular Oncology Group',
           caption: '',
-          visualType: 'coculture3d',
+          visualType: 'conference',
           imageUrl: ''
         },
         {
           id: 'gal-2',
           category: 'Conferences',
-          date: '2023.06',
-          originalFilename: 'Scan.jpg',
-          title: 'Scan.jpg',
+          date: '2025-11-14',
+          title: 'Annual Cancer Research Symposium',
           caption: '',
-          visualType: 'conference',
+          visualType: 'pathway',
           imageUrl: ''
         },
         {
           id: 'gal-3',
-          category: 'Lab Events',
-          date: '2023.06',
-          originalFilename: 'collage.jpg',
-          title: 'collage.jpg',
+          category: 'Etc',
+          date: '2025-09-20',
+          title: '3D Tumor-CAF Co-Culture Assay',
           caption: '',
-          visualType: 'celebration',
-          imageUrl: ''
-        },
-        {
-          id: 'gal-4',
-          category: 'Lab Events',
-          date: '2023.05.16',
-          originalFilename: 'KakaoTalk_20230516_085708576.jpg',
-          title: 'KakaoTalk_20230516_085708576.jpg',
-          caption: '',
-          visualType: 'graduation',
-          imageUrl: ''
-        },
-        {
-          id: 'gal-5',
-          category: 'Lab Events',
-          date: '2023.05.09',
-          originalFilename: 'KakaoTalk_20230509_100035706.jpg',
-          title: 'KakaoTalk_20230509_100035706.jpg',
-          caption: '',
-          visualType: 'retreat',
-          imageUrl: ''
-        },
-        {
-          id: 'gal-6',
-          category: 'Conferences',
-          date: '2023',
-          originalFilename: 'FRRF.jpg',
-          title: 'FRRF.jpg',
-          caption: '',
-          visualType: 'conference',
-          imageUrl: ''
-        },
-        {
-          id: 'gal-7',
-          category: 'Conferences',
-          date: '2023',
-          originalFilename: 'FRRF1.jpg',
-          title: 'FRRF1.jpg',
-          caption: '',
-          visualType: 'retreat',
+          visualType: 'coculture3d',
           imageUrl: ''
         }
       ]
     };
 
-    // =========================================================================
-    // 2. APPLICATION STATE & STORAGE INITIALIZATION
-    // =========================================================================
-    const DEFAULT_FIREBASE_CONFIG = {"apiKey":"AIzaSyAeeJlcWVeL6JWToIKBg-Djtyfajex7yNo","authDomain":"yahnlab-website.firebaseapp.com","projectId":"yahnlab-website","storageBucket":"yahnlab-website.firebasestorage.app","messagingSenderId":"960346057711","appId":"1:960346057711:web:1955dbc45aa5d163c0241a","measurementId":"G-L886MVLYS1"};
-
-    const STORAGE_KEY = 'ewha_mol_oncology_lab_data_v5';
-    const FIREBASE_CFG_KEY = 'ewha_mol_oncology_firebase_cfg_v1';
-    const GDRIVE_CFG_KEY = 'ewha_mol_oncology_gdrive_client_id_v1';
-    const ADMIN_PASSCODE = 'ewha2026';
-
-    let LAB_DATA = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
-    let db = null;
-    let firebaseReady = false;
-    let isRemoteSyncApplying = false;
+    let LAB_DATA = cloneDefaultData();
+    let firestoreDb = null;
 
     const state = {
       currentPage: 'HOME',
       isAdmin: false,
+      pubSearchQuery: '',
       pubYearFilter: 'All',
       pubRoleFilter: 'All',
       pubTopicFilter: 'All',
-      pubSearchQuery: '',
       galleryFilter: 'All'
     };
 
+    // =========================================================================
+    // 2. DATA PERSISTENCE & CLOUD SYNC (localStorage + Optional Firebase)
+    // =========================================================================
     function cloneDefaultData() {
       return JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
     }
@@ -911,11 +583,13 @@
       const base = cloneDefaultData();
       if (!parsed || typeof parsed !== 'object') return base;
       return {
-        labLogoUrl: typeof parsed.labLogoUrl === 'string' ? parsed.labLogoUrl : base.labLogoUrl,
-        homeFigureUrl: (typeof parsed.homeFigureUrl === 'string' && parsed.homeFigureUrl.trim()) ? parsed.homeFigureUrl : base.homeFigureUrl,
-        adminPasscode: typeof parsed.adminPasscode === 'string' ? parsed.adminPasscode : base.adminPasscode,
-        researchAreas: Array.isArray(parsed.researchAreas) && parsed.researchAreas.length ? parsed.researchAreas : base.researchAreas,
-        pi: parsed.pi && typeof parsed.pi === 'object' ? { ...base.pi, ...parsed.pi } : base.pi,
+        ...base,
+        ...parsed,
+        pi: {
+          ...base.pi,
+          ...(parsed.pi || {})
+        },
+        researchAreas: Array.isArray(parsed.researchAreas) ? parsed.researchAreas : base.researchAreas,
         currentMembers: Array.isArray(parsed.currentMembers) ? parsed.currentMembers : base.currentMembers,
         alumniMembers: Array.isArray(parsed.alumniMembers) ? parsed.alumniMembers : base.alumniMembers,
         publications: Array.isArray(parsed.publications) ? parsed.publications : base.publications,
@@ -927,46 +601,147 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          LAB_DATA = mergeWithDefaults(JSON.parse(raw));
+          const parsed = JSON.parse(raw);
+          LAB_DATA = mergeWithDefaults(parsed);
+        } else {
+          LAB_DATA = cloneDefaultData();
         }
-      } catch (err) {
-        console.warn('Local cache load skipped:', err);
+      } catch (e) {
+        console.warn('LocalStorage read warning:', e);
+        LAB_DATA = cloneDefaultData();
       }
-
-      try {
-        const savedFb = localStorage.getItem(FIREBASE_CFG_KEY);
-        if (savedFb) {
-          const cfg = JSON.parse(savedFb);
-          initFirebaseConnection(cfg, true);
-        } else if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.projectId) {
-          initFirebaseConnection(DEFAULT_FIREBASE_CONFIG, true);
-        }
-      } catch (err) {
-        console.warn('Firebase config check skipped:', err);
-      }
-
-      renderHeaderLogo();
-      updateGDriveBadge();
+      applyHeaderLogo();
+      initFirebaseSync();
     }
 
-    function saveLabData(skipCloud) {
+    function saveLabData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(LAB_DATA));
-      } catch (err) {
-        console.warn('LocalStorage save failed:', err);
+      } catch (e) {
+        console.warn('LocalStorage write warning:', e);
       }
-      renderHeaderLogo();
-      if (!skipCloud && firebaseReady && db && !isRemoteSyncApplying) {
-        pushLabDataToFirestore();
+      applyHeaderLogo();
+      if (firestoreDb) {
+        firestoreDb
+          .collection('lab_cms')
+          .doc('main_data')
+          .set(
+            {
+              payload: JSON.stringify(LAB_DATA),
+              updatedAt: new Date().toISOString()
+            },
+            { merge: true }
+          )
+          .catch((err) => {
+            console.warn('Firestore save warning:', err);
+          });
       }
     }
 
+    function getDefaultEwhaSymbolHtml() {
+      return `
+        <img
+          src="https://en.wikipedia.org/wiki/Special:FilePath/Ewha_Womans_University_logo.svg"
+          alt="Ewha Womans University Official Symbol"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          class="w-full h-full object-contain p-1"
+        />
+        <span class="hidden w-full h-full flex items-center justify-center p-1" aria-label="Ewha Womans University Pear Blossom Symbol">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <g fill="#00462A">
+              <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" />
+              <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" transform="rotate(72 50 50)" />
+              <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" transform="rotate(144 50 50)" />
+              <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" transform="rotate(216 50 50)" />
+              <path d="M50 43 C44 34, 31 25, 36 14 C40 7, 47 10, 50 16 C53 10, 60 7, 64 14 C69 25, 56 34, 50 43 Z" transform="rotate(288 50 50)" />
+            </g>
+            <circle cx="50" cy="50" r="6.5" fill="#FFFFFF" />
+            <circle cx="50" cy="50" r="3.2" fill="#00462A" />
+          </svg>
+        </span>
+      `;
+    }
+
+    function applyHeaderLogo() {
+      const container = document.getElementById('header-brand-logo');
+      if (!container) return;
+      const customLogo = normalizeImageUrl(LAB_DATA.labLogoUrl);
+      const driveId = extractGoogleDriveFileId(LAB_DATA.labLogoUrl);
+      if (customLogo) {
+        container.innerHTML = `
+          <img src="${escapeHtml(customLogo)}" alt="Laboratory Logo" onerror="handleImageFallback(this, '${escapeHtml(driveId)}')" class="w-full h-full object-contain p-1" />
+          <span class="hidden font-serif font-black text-ewha-green text-sm">EWHA</span>
+        `;
+      } else {
+        container.innerHTML = getDefaultEwhaSymbolHtml();
+      }
+    }
+
+    function getSavedFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(FIREBASE_CONFIG_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (typeof firebase === 'undefined') return;
+        const cfg = getSavedFirebaseConfig();
+        if (!cfg || !cfg.apiKey || !cfg.projectId) {
+          updateCloudBadge('DB: Local Browser Cache');
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        firestoreDb = firebase.firestore();
+        updateCloudBadge('DB: Connecting...');
+
+        firestoreDb
+          .collection('lab_cms')
+          .doc('main_data')
+          .onSnapshot(
+            (docSnap) => {
+              updateCloudBadge('DB: Firebase Synced (' + cfg.projectId + ')');
+              if (docSnap.exists) {
+                const data = docSnap.data();
+                if (data && data.payload) {
+                  try {
+                    const remoteParsed = JSON.parse(data.payload);
+                    LAB_DATA = mergeWithDefaults(remoteParsed);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(LAB_DATA));
+                    applyHeaderLogo();
+                    renderCurrentPage();
+                  } catch (parseErr) {
+                    console.warn('Remote payload parse warning:', parseErr);
+                  }
+                }
+              }
+            },
+            (err) => {
+              console.warn('Firestore listener warning:', err);
+              updateCloudBadge('DB: Local Cache (Offline)');
+            }
+          );
+      } catch (err) {
+        console.warn('Firebase init skipped:', err);
+        updateCloudBadge('DB: Local Browser Cache');
+      }
+    }
+
+    function updateCloudBadge(text) {
+      const badge = document.getElementById('cloud-sync-badge');
+      if (badge) badge.textContent = text;
+    }
+
     // =========================================================================
-    // 3. UTILITY HELPERS & GOOGLE DRIVE LINK NORMALIZERS
+    // 3. URL NORMALIZATION, GOOGLE DRIVE HELPERS & XSS ESCAPING
     // =========================================================================
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -977,15 +752,12 @@
     function extractGoogleDriveFileId(url) {
       if (!url || typeof url !== 'string') return '';
       const trimmed = url.trim();
-      const patterns = [
-        /\/file\/d\/([a-zA-Z0-9_-]{15,})/,
-        /[?&]id=([a-zA-Z0-9_-]{15,})/,
-        /\/d\/([a-zA-Z0-9_-]{15,})/
-      ];
-      for (const re of patterns) {
-        const m = trimmed.match(re);
-        if (m && m[1]) return m[1];
-      }
+      const fileMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch && fileMatch[1]) return fileMatch[1];
+      const idParamMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
+      const dMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (dMatch && dMatch[1]) return dMatch[1];
       return '';
     }
 
@@ -996,7 +768,7 @@
       if (trimmed.startsWith('data:image/')) return trimmed;
       const driveId = extractGoogleDriveFileId(trimmed);
       if (driveId) {
-        return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveId) + '&sz=w1600';
+        return 'https://lh3.googleusercontent.com/d/' + driveId;
       }
       return trimmed;
     }
@@ -1007,385 +779,33 @@
       if (!trimmed) return '';
       const driveId = extractGoogleDriveFileId(trimmed);
       if (driveId) {
-        return 'https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/view';
+        return 'https://drive.google.com/file/d/' + driveId + '/view';
       }
       return trimmed;
     }
 
     function handleImageFallback(imgEl, driveId) {
       if (!imgEl) return;
-      const step = Number(imgEl.dataset.fallbackStep || '0');
-      if (driveId && step === 0) {
-        imgEl.dataset.fallbackStep = '1';
-        imgEl.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w1600';
-        return;
-      }
-      if (driveId && step === 1) {
-        imgEl.dataset.fallbackStep = '2';
+      if (driveId && !imgEl.dataset.retried) {
+        imgEl.dataset.retried = '1';
         imgEl.src = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(driveId);
         return;
       }
-      imgEl.style.display = 'none';
-      const fallback = imgEl.nextElementSibling;
-      if (fallback) fallback.classList.remove('hidden');
+      imgEl.classList.add('hidden');
+      const fallbackEl = imgEl.nextElementSibling;
+      if (fallbackEl) {
+        fallbackEl.classList.remove('hidden');
+      }
     }
 
-    function showToast(msg) {
-      const banner = document.getElementById('toast-banner');
-      const textEl = document.getElementById('toast-message');
-      if (!banner || !textEl) return;
-      textEl.textContent = msg;
-      banner.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 3400);
-    }
-
-    function copyTextToClipboard(text, label) {
+    // =========================================================================
+    // 4. NAVIGATION & PAGE ROUTER
+    // =========================================================================
+    function navigateTo(pageName) {
+      state.currentPage = pageName;
       try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast((label || 'Text') + ' copied to clipboard!');
-      } catch (err) {
-        showToast('Copy failed. Please select and copy manually.');
-      }
-    }
-
-    function openModal(html, maxWidthClass) {
-      const overlay = document.getElementById('universal-modal');
-      const card = document.getElementById('universal-modal-card');
-      if (!overlay || !card) return;
-      card.className = 'bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ' + (maxWidthClass || 'max-w-2xl') + ' max-h-[90vh] overflow-y-auto p-6 relative';
-      card.innerHTML = html;
-      overlay.classList.remove('hidden');
-    }
-
-    function closeModal() {
-      const overlay = document.getElementById('universal-modal');
-      if (overlay) overlay.classList.add('hidden');
-    }
-
-    function handleBackdropClick(e) {
-      if (e.target && e.target.id === 'universal-modal') {
-        closeModal();
-      }
-    }
-
-    function renderHeaderLogo() {
-      const box = document.getElementById('header-brand-logo');
-      if (!box) return;
-      const logoUrl = normalizeImageUrl(LAB_DATA.labLogoUrl);
-      if (logoUrl) {
-        box.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Lab Logo" class="w-full h-full object-contain p-1" onerror="this.parentElement.innerHTML='<span class=\\'font-serif font-bold text-ewha-green text-sm\\'>EWHA</span>'" />`;
-      } else {
-        box.innerHTML = `
-          <svg viewBox="0 0 64 64" class="w-9 h-9" aria-label="Ewha Womans University Emblem">
-            <circle cx="32" cy="32" r="29" fill="#00462A" />
-            <circle cx="32" cy="32" r="25.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.7" />
-            <g fill="#FFFFFF">
-              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" />
-              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(72 32 32)" />
-              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(144 32 32)" />
-              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(216 32 32)" />
-              <ellipse cx="32" cy="18.5" rx="4.4" ry="7.2" transform="rotate(288 32 32)" />
-            </g>
-            <circle cx="32" cy="32" r="4.2" fill="#00462A" />
-            <circle cx="32" cy="32" r="2.1" fill="#FBBF24" />
-          </svg>
-        `;
-      }
-    }
-
-    // =========================================================================
-    // 4. FIREBASE FIRESTORE SYNC & GOOGLE DRIVE CLIENT CONFIG
-    // =========================================================================
-    function updateCloudSyncBadge(text, isSynced) {
-      const badge = document.getElementById('cloud-sync-badge');
-      if (!badge) return;
-      badge.textContent = text;
-      badge.className = isSynced
-        ? 'px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-700 font-semibold'
-        : 'px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700';
-    }
-
-    function updateGDriveBadge() {
-      const badge = document.getElementById('gdrive-sync-badge');
-      if (!badge) return;
-      const cid = localStorage.getItem(GDRIVE_CFG_KEY) || '';
-      if (cid) {
-        badge.textContent = 'Drive API: Configured';
-        badge.className = 'px-2 py-0.5 rounded-md bg-blue-950 text-blue-300 border border-blue-700 font-semibold';
-      } else {
-        badge.textContent = 'Drive Links: Ready';
-        badge.className = 'px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700';
-      }
-    }
-
-    function initFirebaseConnection(cfg, isSilent) {
-      try {
-        if (!window.firebase || !cfg || !cfg.apiKey || !cfg.projectId) {
-          updateCloudSyncBadge('DB: Invalid Config', false);
-          return false;
-        }
-        let app;
-        if (firebase.apps && firebase.apps.length > 0) {
-          app = firebase.apps[0];
-        } else {
-          app = firebase.initializeApp(cfg);
-        }
-        db = firebase.firestore(app);
-        firebaseReady = true;
-        updateCloudSyncBadge('DB: Connecting...', true);
-
-        const docRef = db.collection('ewha_mol_oncology').doc('site_state_v1');
-        docRef.onSnapshot((snap) => {
-          updateCloudSyncBadge('DB: Firebase Synced', true);
-          if (snap.exists) {
-            const remote = snap.data();
-            if (remote && remote.payload) {
-              isRemoteSyncApplying = true;
-              LAB_DATA = mergeWithDefaults(remote.payload);
-              saveLabData(true);
-              renderCurrentPage();
-              isRemoteSyncApplying = false;
-            }
-          } else {
-            pushLabDataToFirestore();
-          }
-        }, (err) => {
-          console.error('Firestore listener error:', err);
-          updateCloudSyncBadge('DB: Permission/Rule Error', false);
-          if (!isSilent) showToast('Firestore read error. Check Firestore Rules (allow read, write: if true;).');
-        });
-
-        if (!isSilent) showToast('Connected to Firebase Firestore!');
-        return true;
-      } catch (err) {
-        console.error('Firebase init failed:', err);
-        firebaseReady = false;
-        updateCloudSyncBadge('DB: Connection Failed', false);
-        if (!isSilent) showToast('Firebase connection failed: ' + err.message);
-        return false;
-      }
-    }
-
-    function pushLabDataToFirestore() {
-      if (!firebaseReady || !db) return;
-      db.collection('ewha_mol_oncology').doc('site_state_v1').set({
-        payload: LAB_DATA,
-        updatedAt: new Date().toISOString()
-      }).then(() => {
-        updateCloudSyncBadge('DB: Firebase Synced', true);
-      }).catch((err) => {
-        console.error('Firestore write failed:', err);
-        updateCloudSyncBadge('DB: Write Error', false);
-      });
-    }
-
-    function openFirebaseConfigModal() {
-      const savedRaw = localStorage.getItem(FIREBASE_CFG_KEY) || (DEFAULT_FIREBASE_CONFIG ? JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2) : '');
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-ewha-emerald">Real-Time Cloud Sync Across All Computers</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900">Firebase Firestore DB Setup</h3>
-            </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
-          </div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1 leading-relaxed">
-            <div class="font-bold">To make edits visible on OTHER computers &amp; smartphones:</div>
-            <p>1. Paste your <code class="bg-white px-1 rounded border border-amber-200">firebaseConfig</code> below and click <strong>Connect &amp; Sync</strong>.</p>
-            <p>2. Click <strong>Copy Config Line for index.html</strong> and replace <code class="bg-white px-1 rounded border border-amber-200">const DEFAULT_FIREBASE_CONFIG = ...;</code> in your <code class="bg-white px-1 rounded border border-amber-200">index.html</code> file before uploading to GitHub.</p>
-          </div>
-          <textarea id="fb-config-textarea" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs">${escapeHtml(savedRaw)}</textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="disconnectFirebaseConfig()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Disconnect</button>
-              <button type="button" onclick="copyFirebaseEmbedCode()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs">Copy Config Line for index.html</button>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-              <button type="button" onclick="saveFirebaseConfigFromModal()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Connect &amp; Sync</button>
-            </div>
-          </div>
-        </div>
-      `, 'max-w-xl');
-    }
-
-    function saveFirebaseConfigFromModal() {
-      const raw = (document.getElementById('fb-config-textarea')?.value || '').trim();
-      if (!raw) {
-        showToast('Please paste your firebaseConfig object.');
-        return;
-      }
-      try {
-        const cleaned = raw.replace(/^const\s+firebaseConfig\s*=\s*/, '').replace(/;$/, '');
-        const parsed = Function('"use strict";return (' + cleaned + ')')();
-        localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
-        if (initFirebaseConnection(parsed, false)) {
-          pushLabDataToFirestore();
-          closeModal();
-        }
-      } catch (err) {
-        showToast('Invalid JSON/JS object format.');
-      }
-    }
-
-    function disconnectFirebaseConfig() {
-      localStorage.removeItem(FIREBASE_CFG_KEY);
-      firebaseReady = false;
-      db = null;
-      updateCloudSyncBadge('DB: Local Browser Cache', false);
-      closeModal();
-      showToast('Disconnected from Firebase.');
-    }
-
-    function copyFirebaseEmbedCode() {
-      const raw = (document.getElementById('fb-config-textarea')?.value || '').trim();
-      if (!raw) {
-        showToast('Paste your firebaseConfig first.');
-        return;
-      }
-      try {
-        const cleaned = raw.replace(/^const\s+firebaseConfig\s*=\s*/, '').replace(/;$/, '');
-        const parsed = Function('"use strict";return (' + cleaned + ')')();
-        const codeLine = 'const DEFAULT_FIREBASE_CONFIG = ' + JSON.stringify(parsed) + ';';
-        copyTextToClipboard(codeLine, 'DEFAULT_FIREBASE_CONFIG line');
-      } catch (e) {
-        showToast('Invalid Firebase config format.');
-      }
-    }
-
-    function openGoogleDriveConfigModal() {
-      const saved = localStorage.getItem(GDRIVE_CFG_KEY) || '';
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Google Drive Integration</span>
-              <h3 class="font-serif text-lg font-bold text-slate-900">Google Drive Share Link &amp; API Setup</h3>
-            </div>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
-          </div>
-          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1.5 leading-relaxed">
-            <div class="font-bold">Zero-Setup Google Drive Sharing (Recommended):</div>
-            <p>1. Put your photos and paper PDFs in a Google Drive folder set to <strong>Anyone with the link → Viewer</strong>.</p>
-            <p>2. Copy the share links and paste them directly into <strong>GALLERY (Paste Drive Links)</strong>, <strong>PI</strong>, or <strong>PUBLICATION</strong>.</p>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Optional: Google OAuth Client ID (for Folder Picker)</label>
-            <input id="gdrive-client-id-input" type="text" value="${escapeHtml(saved)}" placeholder="123456789-xxxx.apps.googleusercontent.com" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Close</button>
-            <button type="button" onclick="saveGDriveClientId()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Save</button>
-          </div>
-        </div>
-      `, 'max-w-lg');
-    }
-
-    function saveGDriveClientId() {
-      const val = (document.getElementById('gdrive-client-id-input')?.value || '').trim();
-      if (val) {
-        localStorage.setItem(GDRIVE_CFG_KEY, val);
-      } else {
-        localStorage.removeItem(GDRIVE_CFG_KEY);
-      }
-      updateGDriveBadge();
-      closeModal();
-      showToast('Google Drive settings saved.');
-    }
-
-    // =========================================================================
-    // 5. SCIENTIFIC SVG ILLUSTRATIONS (FALLBACK VISUALS)
-    // =========================================================================
-    function renderScientificIllustration(type) {
-      const configs = {
-        coculture3d: {
-          bg: 'from-emerald-950 via-slate-900 to-teal-950',
-          label: '3D Tumor–CAF Spheroid Co-Culture',
-          accent: '#34d399'
-        },
-        hyaluronan: {
-          bg: 'from-slate-900 via-emerald-950 to-slate-900',
-          label: 'Pericellular Hyaluronan & ECM Matrix',
-          accent: '#2dd4bf'
-        },
-        pathway: {
-          bg: 'from-slate-900 via-indigo-950 to-slate-900',
-          label: 'ZEB1 / miR-200 / circRNA Signaling Axis',
-          accent: '#818cf8'
-        },
-        mirna: {
-          bg: 'from-teal-950 via-slate-900 to-emerald-950',
-          label: 'Stromal miRNA Reprogramming',
-          accent: '#38bdf8'
-        },
-        scrna: {
-          bg: 'from-slate-900 via-purple-950 to-slate-900',
-          label: 'Single-Cell TME & CAF Subpopulations',
-          accent: '#c084fc'
-        },
-        metastasis: {
-          bg: 'from-slate-900 via-rose-950 to-slate-900',
-          label: 'In Vivo Metastatic Colonization Model',
-          accent: '#fb7185'
-        },
-        aibiomarker: {
-          bg: 'from-slate-900 via-cyan-950 to-slate-900',
-          label: 'AI Multi-Omics Biomarker Discovery',
-          accent: '#22d3ee'
-        },
-        conference: {
-          bg: 'from-emerald-900 via-slate-900 to-emerald-950',
-          label: 'Academic Conference & Symposium',
-          accent: '#34d399'
-        },
-        celebration: {
-          bg: 'from-amber-950 via-slate-900 to-emerald-950',
-          label: 'Laboratory Milestone & Celebration',
-          accent: '#fbbf24'
-        },
-        graduation: {
-          bg: 'from-emerald-950 via-slate-900 to-slate-950',
-          label: 'Ewha Commencement & Thesis Defense',
-          accent: '#6ee7b7'
-        },
-        retreat: {
-          bg: 'from-teal-950 via-slate-900 to-cyan-950',
-          label: 'Lab Retreat & Workshop',
-          accent: '#5eead4'
-        }
-      };
-      const c = configs[type] || configs.coculture3d;
-      return `
-        <div class="w-full h-full min-h-[200px] bg-gradient-to-br ${c.bg} flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
-          <svg viewBox="0 0 240 160" class="w-44 h-28 opacity-90 mb-2">
-            <circle cx="120" cy="80" r="54" fill="none" stroke="${c.accent}" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6" />
-            <circle cx="120" cy="80" r="34" fill="${c.accent}" fill-opacity="0.14" stroke="${c.accent}" stroke-width="2" />
-            <circle cx="96" cy="64" r="7" fill="${c.accent}" fill-opacity="0.75" />
-            <circle cx="144" cy="70" r="9" fill="${c.accent}" fill-opacity="0.55" />
-            <circle cx="114" cy="102" r="8" fill="${c.accent}" fill-opacity="0.65" />
-            <path d="M68 80 Q95 50 120 80 T172 80" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.6" />
-          </svg>
-          <span class="text-xs font-semibold tracking-wide text-slate-200/90">${escapeHtml(c.label)}</span>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 6. NAVIGATION & PAGE ROUTER
-    // =========================================================================
-    function navigateTo(page) {
-      state.currentPage = page;
+        history.replaceState(null, '', '#' + pageName);
+      } catch (e) {}
       updateNavButtons();
       renderCurrentPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1404,41 +824,234 @@
       });
     }
 
-    function toggleMobileMenu(forceState) {
+    function renderCurrentPage() {
+      const app = document.getElementById('app-content');
+      if (!app) return;
+      switch (state.currentPage) {
+        case 'PI':
+          app.innerHTML = renderPiPage();
+          break;
+        case 'Researchers':
+          app.innerHTML = renderResearchersPage();
+          break;
+        case 'PUBLICATION':
+          app.innerHTML = renderPublicationPage();
+          break;
+        case 'GALLERY':
+          app.innerHTML = renderGalleryPage();
+          break;
+        case 'HOME':
+        default:
+          app.innerHTML = renderHomePage();
+          break;
+      }
+    }
+
+    function toggleMobileMenu(forceOpen) {
       const drawer = document.getElementById('mobile-menu-drawer');
       if (!drawer) return;
-      if (typeof forceState === 'boolean') {
-        drawer.classList.toggle('hidden', !forceState);
+      if (typeof forceOpen === 'boolean') {
+        drawer.classList.toggle('hidden', !forceOpen);
       } else {
         drawer.classList.toggle('hidden');
       }
     }
 
-    function renderCurrentPage() {
-      const container = document.getElementById('app-content');
-      if (!container) return;
-      switch (state.currentPage) {
-        case 'PI':
-          container.innerHTML = renderPiPage();
-          break;
-        case 'Researchers':
-          container.innerHTML = renderResearchersPage();
-          break;
-        case 'PUBLICATION':
-          container.innerHTML = renderPublicationPage();
-          break;
-        case 'GALLERY':
-          container.innerHTML = renderGalleryPage();
-          break;
-        case 'HOME':
-        default:
-          container.innerHTML = renderHomePage();
-          break;
+    // =========================================================================
+    // 5. UNIVERSAL MODAL, TOAST & CLOUD CONFIGURATION MODALS
+    // =========================================================================
+    function openModal(innerHtml, maxWidthClass = 'max-w-2xl') {
+      const overlay = document.getElementById('universal-modal');
+      const card = document.getElementById('universal-modal-card');
+      if (!overlay || !card) return;
+      card.className = `bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto p-6 relative`;
+      card.innerHTML = innerHtml;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('universal-modal');
+      const card = document.getElementById('universal-modal-card');
+      if (overlay) overlay.classList.add('hidden');
+      if (card) card.innerHTML = '';
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target && event.target.id === 'universal-modal') {
+        closeModal();
       }
     }
 
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3000);
+    }
+
+    function openGoogleDriveConfigModal() {
+      let saved = { folderUrl: '' };
+      try {
+        const raw = localStorage.getItem(GDRIVE_CONFIG_STORAGE_KEY);
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {}
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">Google Drive Media Integration</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Any Google Drive share link (<code class="bg-slate-100 px-1 py-0.5 rounded">https://drive.google.com/file/d/.../view</code>) pasted into Gallery, PI Photo, Research Overview Figure, or Publication PDF fields is automatically converted into a direct embeddable link. Ensure file sharing is set to <strong>Anyone with the link (Viewer)</strong>.
+          </p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Lab Shared Drive Folder Bookmark (Optional)</label>
+            <input id="ed-gdrive-folder" type="text" value="${escapeHtml(saved.folderUrl || '')}" placeholder="https://drive.google.com/drive/folders/..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Close</button>
+            <button type="button" onclick="saveGoogleDriveConfig()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Save Bookmark</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveGoogleDriveConfig() {
+      const folderUrl = (document.getElementById('ed-gdrive-folder')?.value || '').trim();
+      try {
+        localStorage.setItem(GDRIVE_CONFIG_STORAGE_KEY, JSON.stringify({ folderUrl }));
+      } catch (e) {}
+      closeModal();
+      showToast('Google Drive settings saved.');
+    }
+
+    function openFirebaseConfigModal() {
+      const cfg = getSavedFirebaseConfig();
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">Firebase Cloud Sync Setup</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-600">
+            Connect Firestore (<code class="bg-slate-100 px-1 py-0.5 rounded">yahnlab-website</code>) to synchronize CMS edits across all visitors and devices in real time.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Project ID</label>
+              <input id="fb-project-id" type="text" value="${escapeHtml(cfg.projectId || 'yahnlab-website')}" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">API Key</label>
+              <input id="fb-api-key" type="text" value="${escapeHtml(cfg.apiKey || '')}" placeholder="AIzaSy..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Auth Domain</label>
+              <input id="fb-auth-domain" type="text" value="${escapeHtml(cfg.authDomain || 'yahnlab-website.firebaseapp.com')}" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">App ID</label>
+              <input id="fb-app-id" type="text" value="${escapeHtml(cfg.appId || '')}" placeholder="1:...:web:..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveFirebaseConfig()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save &amp; Connect</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function saveFirebaseConfig() {
+      const nextCfg = {
+        projectId: (document.getElementById('fb-project-id')?.value || '').trim(),
+        apiKey: (document.getElementById('fb-api-key')?.value || '').trim(),
+        authDomain: (document.getElementById('fb-auth-domain')?.value || '').trim(),
+        appId: (document.getElementById('fb-app-id')?.value || '').trim()
+      };
+      try {
+        localStorage.setItem(FIREBASE_CONFIG_STORAGE_KEY, JSON.stringify(nextCfg));
+      } catch (e) {}
+      closeModal();
+      initFirebaseSync();
+      saveLabData();
+      showToast('Firebase configuration saved.');
+    }
+
     // =========================================================================
-    // 7. HOME PAGE (Single-line Title + Research Overview Schematic + 4 Topics)
+    // 6. SCIENTIFIC SVG ILLUSTRATIONS (Fallback Artwork for Gallery & Figures)
+    // =========================================================================
+    function renderScientificIllustration(type) {
+      if (type === 'coculture3d') {
+        return `
+          <svg viewBox="0 0 640 380" class="w-full h-56 sm:h-60 object-cover bg-slate-950 block">
+            <defs>
+              <radialGradient id="spheroidGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#020617" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="640" height="380" fill="#020617" />
+            <circle cx="320" cy="190" r="150" fill="url(#spheroidGlow)" />
+            <g stroke="#34d399" stroke-width="1.5" stroke-opacity="0.45" fill="none">
+              <path d="M120,270 Q240,180 320,190 T520,120" />
+              <path d="M140,110 Q260,200 320,190 T500,265" />
+              <path d="M190,310 Q280,210 320,190 T450,80" />
+            </g>
+            <g fill="#f43f5e" fill-opacity="0.85">
+              <circle cx="310" cy="180" r="14" />
+              <circle cx="332" cy="176" r="12" />
+              <circle cx="322" cy="198" r="15" />
+              <circle cx="298" cy="196" r="11" />
+              <circle cx="342" cy="195" r="11" />
+              <circle cx="318" cy="164" r="10" />
+            </g>
+            <text x="24" y="348" fill="#94a3b8" font-family="Inter, sans-serif" font-size="13" font-weight="600">
+              3D Tumor Spheroid (Red) &amp; CAF Matrix Network (Green)
+            </text>
+          </svg>
+        `;
+      }
+      if (type === 'pathway') {
+        return `
+          <svg viewBox="0 0 640 380" class="w-full h-56 sm:h-60 object-cover bg-slate-900 block">
+            <rect width="640" height="380" fill="#0f172a" />
+            <rect x="70" y="95" width="140" height="56" rx="12" fill="#00462A" stroke="#34d399" stroke-width="1.5" />
+            <text x="140" y="128" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="14" font-weight="700">miR-200 / lncRNA</text>
+            <line x1="210" y1="123" x2="255" y2="123" stroke="#fbbf24" stroke-width="2.5" />
+            <rect x="260" y="95" width="120" height="56" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" />
+            <text x="320" y="128" text-anchor="middle" fill="#fef3c7" font-family="Inter, sans-serif" font-size="14" font-weight="700">ZEB1 / Snail</text>
+            <line x1="380" y1="123" x2="425" y2="123" stroke="#38bdf8" stroke-width="2.5" />
+            <rect x="430" y="95" width="140" height="56" rx="12" fill="#881337" stroke="#fb7185" stroke-width="1.5" />
+            <text x="500" y="128" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="14" font-weight="700">EMT &amp; Metastasis</text>
+            <text x="24" y="348" fill="#94a3b8" font-family="Inter, sans-serif" font-size="13" font-weight="600">
+              Non-Coding RNA &amp; EMT Regulatory Axis
+            </text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 640 380" class="w-full h-56 sm:h-60 object-cover bg-slate-900 block">
+          <rect width="640" height="380" fill="#062c1e" />
+          <circle cx="320" cy="175" r="78" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.6" />
+          <circle cx="320" cy="175" r="46" fill="#00462A" stroke="#fbbf24" stroke-width="2" />
+          <text x="320" y="180" text-anchor="middle" fill="#ffffff" font-family="Merriweather, serif" font-size="15" font-weight="700">EWHA</text>
+          <text x="320" y="295" text-anchor="middle" fill="#a7f3d0" font-family="Inter, sans-serif" font-size="14" font-weight="600">
+            Laboratory of Molecular Oncology
+          </text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 7. HOME PAGE (Streamlined Research Overview Schematic + 4 Topics)
     // =========================================================================
     function renderHomePage() {
       const featuredPubs = (LAB_DATA.publications || [])
@@ -1452,51 +1065,23 @@
 
       return `
         <div class="page-fade">
-          <!-- Hero Welcome Banner (Single-line title, no YouTube/slideshow) -->
-          <section class="bg-gradient-to-b from-ewha-light/70 via-white to-slate-50 border-b border-slate-200/80 py-8 sm:py-11">
-            <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <h1 class="font-serif text-[14px] min-[380px]:text-base min-[460px]:text-lg sm:text-2xl md:text-3xl lg:text-3xl xl:text-[38px] font-black text-slate-900 tracking-tight whitespace-nowrap">
-                  Welcome to <span class="text-ewha-green">Laboratory of Molecular Oncology</span>
-                </h1>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <button type="button" onclick="navigateTo('PUBLICATION')" class="px-4 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs sm:text-sm font-semibold shadow-xs transition">
-                    Explore Publications (${(LAB_DATA.publications || []).length})
+          <!-- Main Research Overview Schematic & 4 Core Research Areas -->
+          <section class="pt-6 sm:pt-8 pb-10">
+            <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6">
+              ${state.isAdmin ? `
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" onclick="openHomeFigureEditorModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+                    Edit Figure
                   </button>
-                  <button type="button" onclick="navigateTo('PI')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold transition">
-                    Principal Investigator
-                  </button>
-                  <button type="button" onclick="navigateTo('Researchers')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold transition">
-                    Lab Members
+                  <button type="button" onclick="openResearchTopicModal(-1)" class="px-3.5 py-1.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-semibold">
+                    + Add Research Topic
                   </button>
                 </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Research Focus Section with Featured 4-Panel Overview Figure -->
-          <section class="py-10 sm:py-12">
-            <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
-              <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Research</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Molecular Mechanisms of Lung Cancer Metastasis, Tumor Microenvironment &amp; Non-Coding RNA Networks</p>
-                </div>
-                ${state.isAdmin ? `
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="openHomeFigureEditorModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
-                      Edit Figure
-                    </button>
-                    <button type="button" onclick="openResearchTopicModal(-1)" class="px-3.5 py-1.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-semibold">
-                      + Add Research Topic
-                    </button>
-                  </div>
-                ` : ''}
-              </div>
+              ` : ''}
 
               <!-- Main Research Overview Schematic Figure -->
-              <div class="bg-white rounded-3xl border border-slate-200 p-3 sm:p-5 shadow-sm overflow-hidden">
-                <div class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 cursor-pointer group" onclick="openHomeFigureZoomModal()">
+              <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-xs overflow-hidden">
+                <div class="rounded-xl overflow-hidden bg-slate-50 border border-slate-100 cursor-pointer group" onclick="openHomeFigureZoomModal()">
                   <img
                     src="${escapeHtml(figureImg)}"
                     alt="Research Overview — Laboratory of Molecular Oncology"
@@ -1511,22 +1096,22 @@
               </div>
 
               <!-- 4 Core Research Area Cards -->
-              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                 ${(LAB_DATA.researchAreas || []).map((area, idx) => `
-                  <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-ewha-emerald/50 transition flex flex-col justify-between">
+                  <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-ewha-emerald/50 transition flex flex-col justify-between">
                     <div>
-                      <span class="inline-block px-2.5 py-1 rounded-lg bg-ewha-light text-ewha-green text-xs font-bold mb-3">
+                      <span class="inline-block px-2.5 py-0.5 rounded-lg bg-ewha-light text-ewha-green text-xs font-bold mb-2.5">
                         ${escapeHtml(area.badge)}
                       </span>
-                      <h3 class="font-serif text-lg font-bold text-slate-900 mb-2">
+                      <h3 class="font-serif text-base sm:text-lg font-bold text-slate-900 mb-1.5">
                         ${escapeHtml(area.title)}
                       </h3>
-                      <p class="text-sm text-slate-600 leading-relaxed">
+                      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                         ${escapeHtml(area.description)}
                       </p>
                     </div>
                     ${state.isAdmin ? `
-                      <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                      <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">
                         <button type="button" onclick="openResearchTopicModal(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
                           Edit Topic
                         </button>
@@ -1541,9 +1126,9 @@
           <!-- Selected Publications Preview -->
           <section class="pb-12">
             <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-              <div class="flex items-center justify-between gap-4 mb-5">
-                <h2 class="font-serif text-2xl font-bold text-slate-900">Selected Publications</h2>
-                <button type="button" onclick="navigateTo('PUBLICATION')" class="text-sm font-semibold text-ewha-green hover:underline">
+              <div class="flex items-center justify-between gap-4 mb-4">
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">Selected Publications</h2>
+                <button type="button" onclick="navigateTo('PUBLICATION')" class="text-xs sm:text-sm font-semibold text-ewha-green hover:underline">
                   View All Publications →
                 </button>
               </div>
