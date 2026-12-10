@@ -90,7 +90,7 @@
         <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
         <span class="font-bold tracking-wide uppercase text-emerald-300">Admin CMS Active</span>
         <span id="gdrive-sync-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
-          Drive Import: Setup Needed
+          Drive Links: Ready
         </span>
         <span id="cloud-sync-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
           DB: Local Browser Cache
@@ -136,11 +136,11 @@
     </div>
 
     <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-      <div class="flex items-center justify-between py-3.5">
-        <!-- Brand / Lab Identity -->
-        <button type="button" onclick="navigateTo('HOME')" class="text-left group focus:outline-none">
+      <div class="flex items-center justify-between py-3.5 gap-4">
+        <!-- Brand / Lab Identity (Equal font size on same line, without university name) -->
+        <button type="button" onclick="navigateTo('HOME')" class="text-left group focus:outline-none min-w-0">
           <div class="flex items-center gap-3">
-            <div id="header-brand-logo" class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-xs group-hover:border-ewha-emerald transition shrink-0">
+            <div id="header-brand-logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-xs group-hover:border-ewha-emerald transition shrink-0">
               <svg viewBox="0 0 64 64" class="w-9 h-9" aria-label="Ewha Womans University Emblem">
                 <circle cx="32" cy="32" r="29" fill="#00462A" />
                 <circle cx="32" cy="32" r="25.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.7" />
@@ -156,13 +156,14 @@
                 <circle cx="32" cy="32" r="2.1" fill="#FBBF24" />
               </svg>
             </div>
-            <div>
-              <div class="font-serif font-bold text-base sm:text-lg text-slate-900 leading-tight group-hover:text-ewha-green transition">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span class="font-serif font-bold text-sm sm:text-base lg:text-lg text-slate-900 leading-tight group-hover:text-ewha-green transition">
                 Laboratory of Molecular Oncology
-              </div>
-              <div class="text-xs text-slate-500 font-medium">
-                Young-Ho Ahn, PhD · Ewha Womans University
-              </div>
+              </span>
+              <span class="text-slate-300 font-normal text-sm sm:text-base lg:text-lg">/</span>
+              <span class="font-serif font-bold text-sm sm:text-base lg:text-lg text-ewha-green leading-tight">
+                Young-Ho Ahn, PhD
+              </span>
             </div>
           </div>
         </button>
@@ -288,67 +289,8 @@
     // =========================================================================
     const DEFAULT_LAB_DATA = {
       labLogoUrl: '',
+      homeFigureUrl: 'homepage.jpg',
       adminPasscode: '',
-
-      // HOME 7-Slide Microscopy & Co-Culture Showcase
-      heroSlides: [
-        {
-          id: 'slide-1',
-          title: 'co-culture-2',
-          subtitle: '3D Spheroid Co-Culture of Lung Adenocarcinoma Cells & CAFs',
-          caption: 'Fluorescence confocal visualization of invasive protrusions formed when ZEB1-high lung tumor spheroids interact with activated cancer-associated fibroblasts.',
-          visualType: 'coculture3d',
-          imageUrl: ''
-        },
-        {
-          id: 'slide-2',
-          title: 'co-culture-1',
-          subtitle: 'Tumor–Stroma Crosstalk & Extracellular Matrix Remodeling',
-          caption: 'Pericellular hyaluronan network reorganization mediated by ZEB1 and ITIH2 enhances cancer cell collective invasion.',
-          visualType: 'hyaluronan',
-          imageUrl: ''
-        },
-        {
-          id: 'slide-3',
-          title: 'fig1.jpg',
-          subtitle: 'ZEB1-Regulated EMT & Non-Coding RNA Signaling Axis',
-          caption: 'Transcriptional and post-transcriptional regulatory circuitry linking ZEB1, miR-200/miR-34a, lncRNAs, and circular RNAs.',
-          visualType: 'pathway',
-          imageUrl: ''
-        },
-        {
-          id: 'slide-4',
-          title: 'miRNA-CAF Activation',
-          subtitle: 'miR-224 & miR-196a Mediated Fibroblast Reprogramming',
-          caption: 'Small RNA sequencing identifies stromal microRNAs driving myofibroblastic activation and pro-metastatic cytokine secretion.',
-          visualType: 'mirna',
-          imageUrl: ''
-        },
-        {
-          id: 'slide-5',
-          title: 'Single-Cell TME Atlas',
-          subtitle: 'Cancer-Associated Fibroblast Subpopulations in Lung Cancer',
-          caption: 'Single-cell transcriptomic dissection of heterogeneous CAF subsets in human lung adenocarcinoma tissues.',
-          visualType: 'scrna',
-          imageUrl: ''
-        },
-        {
-          id: 'slide-6',
-          title: 'Metastatic Colonization',
-          subtitle: 'In Vivo Bioluminescence & Brain/Lung Metastasis Modeling',
-          caption: 'Preclinical orthotopic and tail-vein metastasis models evaluating anti-metastatic RNA and small-molecule therapeutics.',
-          visualType: 'metastasis',
-          imageUrl: ''
-        },
-        {
-          id: 'slide-7',
-          title: 'AI Biomarker Discovery',
-          subtitle: 'Transcriptomics & Neural Network Prognostic Models',
-          caption: 'Integrating multi-omics patient cohorts with machine learning frameworks to discover refractory lung cancer biomarkers.',
-          visualType: 'aibiomarker',
-          imageUrl: ''
-        }
-      ],
 
       // HOME 4 Core Research Areas
       researchAreas: [
@@ -535,8 +477,7 @@
           citation: '2026; 30(1): 547–557',
           doi: '10.1080/19768354.2026.2742602',
           pmid: '42852206',
-          pdfUrl: '',
-          abstract: 'ZEB1 controls the expression of circular RNAs during epithelial-mesenchymal transition. Here we demonstrate that ZEB1 suppresses circDennd1b circularization, relieving sequestration of the oncogenic miR-181 family and promoting lung adenocarcinoma cell migration and invasion.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2026-ijbs',
@@ -550,8 +491,7 @@
           citation: '2026; 22(2): 995–1015',
           doi: '10.7150/ijbs.119482',
           pmid: '',
-          pdfUrl: '',
-          abstract: 'Exposure of lung cancer-associated fibroblasts to apoptotic tumor cells activates WISP-1–integrin α5β3–STAT1 signaling, reprogramming immunosuppressive tumor-associated macrophages and suppressing lung tumor progression.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2025-jci',
@@ -565,8 +505,7 @@
           citation: '2025; 135(11): e180570',
           doi: '10.1172/JCI180570',
           pmid: '40454471',
-          pdfUrl: '',
-          abstract: 'The EMT-inducing transcription factor ZEB1 promotes lung adenocarcinoma metastasis not only via cell-intrinsic programs but also by remodeling the extracellular matrix. ZEB1 transcriptionally represses ITIH2, disrupting heavy-chain cross-linking of hyaluronan (HA) and generating a pro-migratory pericellular HA matrix that enhances CD44-mediated cancer cell motility.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2025-scirep',
@@ -580,8 +519,7 @@
           citation: '2025; 15(1): 3050',
           doi: '10.1038/s41598-025-87544-8',
           pmid: '39856235',
-          pdfUrl: '',
-          abstract: 'Cancer-associated fibroblasts (CAFs) are key stromal drivers of lung tumor progression. Through global miRNA expression profiling and co-culture assays, we demonstrate that miR-224 activates normal lung fibroblasts into CAFs by directly downregulating Akirin1.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2025-cancers',
@@ -595,8 +533,7 @@
           citation: '2025; 17(12): 1929',
           doi: '10.3390/cancers17121929',
           pmid: '',
-          pdfUrl: '',
-          abstract: 'Multi-omics characterization of circulating serum exosomes from lung cancer models identifies distinct protein and RNA signatures associated with brain metastatic tropism.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2025-molcells',
@@ -610,8 +547,7 @@
           citation: '2025; 48(7): 100223',
           doi: '10.1016/j.mocell.2025.100223',
           pmid: '',
-          pdfUrl: '',
-          abstract: 'miR-196a-5p regulates B cell survival and apoptosis by directly targeting FOXO1 transcription factor expression.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2024-mtna',
@@ -625,8 +561,7 @@
           citation: '2024; 35(2): 102194',
           doi: '10.1016/j.omtn.2024.102194',
           pmid: '38766528',
-          pdfUrl: '',
-          abstract: 'Restoring miR-200 expression in lung cancer-associated fibroblasts suppresses NRP2-VEGFR signaling, inactivating pro-tumorigenic CAFs and attenuating lung cancer cell invasion and metastasis.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2023-cci',
@@ -640,8 +575,7 @@
           citation: '2023; 23(1): 299',
           doi: '10.1186/s12935-023-03155-7',
           pmid: '38012621',
-          pdfUrl: '',
-          abstract: 'Lung adenocarcinoma cells undergo mesenchymal-to-epithelial transition (MET) during brain metastatic colonization through BMP antagonist Noggin-mediated signaling.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2023-cancers-mirna',
@@ -655,8 +589,7 @@
           citation: '2023; 15(12): 3154',
           doi: '10.3390/cancers15123154',
           pmid: '',
-          pdfUrl: '',
-          abstract: 'Small RNA sequencing of paired fresh human lung adenocarcinoma and matched normal lung tissues reveals clinically relevant prognostic microRNA signatures.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2022-cmi',
@@ -670,8 +603,7 @@
           citation: '2022; 19(12): 1373–1391',
           doi: '10.1038/s41423-022-00930-w',
           pmid: '36241874',
-          pdfUrl: '',
-          abstract: 'Interaction of lung CAFs with apoptotic lung cancer cells induces Notch1-dependent WISP-1 secretion, suppressing CAF pro-invasive activity and inhibiting lung metastasis.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2022-cancers-caf',
@@ -685,8 +617,7 @@
           citation: '2022; 14(14): 3486',
           doi: '10.3390/cancers14143486',
           pmid: '35884546',
-          pdfUrl: '',
-          abstract: 'Single-cell RNA sequencing of CAFs isolated from human lung adenocarcinomas uncovers distinct myofibroblastic, inflammatory, and antigen-presenting CAF subpopulations and identifies KPNA2 as a functional CAF regulator.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2022-ijms',
@@ -700,8 +631,7 @@
           citation: '2022; 23(13): 7488',
           doi: '10.3390/ijms23137488',
           pmid: '35806493',
-          pdfUrl: '',
-          abstract: 'A comprehensive review examining how long non-coding RNAs (lncRNAs) orchestrate reciprocal signaling between tumor cells and cancer-associated fibroblasts via direct transcriptional regulation and exosomal transfer.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2022-lncnr2f1',
@@ -715,8 +645,7 @@
           citation: '2022; 533: 215601',
           doi: '10.1016/j.canlet.2022.215601',
           pmid: '35176421',
-          pdfUrl: '',
-          abstract: 'Transcriptomic profiling of ZEB1-overexpressing lung adenocarcinoma cells uncovered lnc-Nr2f1 as an EMT-associated long non-coding RNA upregulated by ZEB1 and NR2F1 to promote migration and invasion via TWIST2 regulation.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2022-biomedicines',
@@ -730,8 +659,7 @@
           citation: '2022; 10(4): 871',
           doi: '10.3390/biomedicines10040871',
           pmid: '35453621',
-          pdfUrl: '',
-          abstract: 'Review of circulating circular RNAs in plasma and serum exosomes as stable liquid-biopsy biomarkers for lung cancer diagnosis, prognosis, and treatment response monitoring.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2021-mir196a',
@@ -745,8 +673,7 @@
           citation: '2021; 508: 92–103',
           doi: '10.1016/j.canlet.2021.03.021',
           pmid: '33775710',
-          pdfUrl: '',
-          abstract: 'CAF-specific upregulation of miR-196a suppresses ANXA1 and induces CCL2 secretion, activating lung fibroblasts and accelerating lung adenocarcinoma cell migration and invasion in 3D co-culture and in vivo models.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2020-ijms-mirna',
@@ -760,8 +687,7 @@
           citation: '2020; 21(22): 8782',
           doi: '10.3390/ijms21228782',
           pmid: '33233641',
-          pdfUrl: '',
-          abstract: 'Comprehensive overview of oncogenic and tumor-suppressive microRNAs as diagnostic classifiers, prognostic markers, and RNA therapeutic targets in non-small cell lung cancer.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2020-cancers-wx',
@@ -775,8 +701,7 @@
           citation: '2020; 12(7): 1890',
           doi: '10.3390/cancers12071890',
           pmid: '32674274',
-          pdfUrl: '',
-          abstract: 'Application of the neural network-based feature selection framework Cascaded Wx to TCGA lung adenocarcinoma cohorts identifies survival-associated microRNA prognostic signatures.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2019-ijc-qki',
@@ -790,8 +715,7 @@
           citation: '2019; 145(6): 1585–1595',
           doi: '10.1002/ijc.32372',
           pmid: '31026342',
-          pdfUrl: '',
-          abstract: 'The RNA-binding protein Quaking (QKI) is directly repressed by miR-200 and functions as a feedback regulator that suppresses epithelial-to-mesenchymal transition and lung tumor growth.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2019-emm',
@@ -805,8 +729,7 @@
           citation: '2019; 51(1): 1–10',
           doi: '10.1038/s12276-018-0196-9',
           pmid: '',
-          pdfUrl: '',
-          abstract: 'Loss of Map2k4 enhances PPARγ2 expression and promotes invasive progression in Kras/Trp53-mutant lung adenocarcinoma.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2016-mcr',
@@ -820,8 +743,7 @@
           citation: '2016; 14(3): 287–295',
           doi: '10.1158/1541-7786.MCR-15-0345',
           pmid: '',
-          pdfUrl: '',
-          abstract: 'Jagged2 suppresses miR-200 family expression and promotes epithelial-mesenchymal transition and metastatic dissemination in lung adenocarcinoma.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2016-pnas',
@@ -835,8 +757,7 @@
           citation: '2016; 113(25): 6955–6960',
           doi: '10.1073/pnas.1513616113',
           pmid: '',
-          pdfUrl: '',
-          abstract: 'The RNA-binding protein Musashi-2 promotes NSCLC invasion and metastasis by sustaining TGF-β receptor signaling and repressing epithelial tight-junction claudins.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2014-jci',
@@ -850,8 +771,7 @@
           citation: '2014; 124(6): 2696–2708',
           doi: '10.1172/JCI72171',
           pmid: '',
-          pdfUrl: '',
-          abstract: 'ZEB1 derepresses miR-200/miR-183 targets to activate PI3K signaling via an EGFR/ERBB2 autocrine loop, sensitizing mesenchymal lung adenocarcinoma cells to PI3K-targeted anti-metastatic therapy.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2013-cancerres',
@@ -865,8 +785,7 @@
           citation: '2013; 73(2): 571–582',
           doi: '10.1158/0008-5472.CAN-12-0263',
           pmid: '23204236',
-          pdfUrl: '',
-          abstract: 'Activation of the CXCR2 chemokine axis in smoking-related lung adenocarcinoma promotes tumor cell invasion and metastatic progression and predicts poor clinical outcome.'
+          pdfUrl: ''
         },
         {
           id: 'pub-2012-jci',
@@ -880,12 +799,11 @@
           citation: '2012; 122(9): 3170–3183',
           doi: '10.1172/JCI63608',
           pmid: '22850877',
-          pdfUrl: '',
-          abstract: 'Foundational work demonstrating that ZEB1 represses miR-34a to derepress Arhgap1 and Cdc42-dependent actin cytoskeletal remodeling, enabling lung adenocarcinoma cells to acquire invasive and metastatic competence.'
+          pdfUrl: ''
         }
       ],
 
-      // GALLERY / BOARD: Complete 7-item Archive (yhahn2.wixsite.com/ewha/board)
+      // GALLERY / BOARD: Complete 7-item Archive
       galleryItems: [
         {
           id: 'gal-1',
@@ -963,7 +881,6 @@
     // =========================================================================
     // 2. APPLICATION STATE & STORAGE INITIALIZATION
     // =========================================================================
-    // Paste your Firebase config object here (instead of null) so ALL visitors on ANY computer automatically sync!
     const DEFAULT_FIREBASE_CONFIG = {"apiKey":"AIzaSyAeeJlcWVeL6JWToIKBg-Djtyfajex7yNo","authDomain":"yahnlab-website.firebaseapp.com","projectId":"yahnlab-website","storageBucket":"yahnlab-website.firebasestorage.app","messagingSenderId":"960346057711","appId":"1:960346057711:web:1955dbc45aa5d163c0241a","measurementId":"G-L886MVLYS1"};
 
     const STORAGE_KEY = 'ewha_mol_oncology_lab_data_v5';
@@ -979,7 +896,6 @@
     const state = {
       currentPage: 'HOME',
       isAdmin: false,
-      slideIndex: 0,
       pubYearFilter: 'All',
       pubRoleFilter: 'All',
       pubTopicFilter: 'All',
@@ -996,8 +912,8 @@
       if (!parsed || typeof parsed !== 'object') return base;
       return {
         labLogoUrl: typeof parsed.labLogoUrl === 'string' ? parsed.labLogoUrl : base.labLogoUrl,
+        homeFigureUrl: (typeof parsed.homeFigureUrl === 'string' && parsed.homeFigureUrl.trim()) ? parsed.homeFigureUrl : base.homeFigureUrl,
         adminPasscode: typeof parsed.adminPasscode === 'string' ? parsed.adminPasscode : base.adminPasscode,
-        heroSlides: Array.isArray(parsed.heroSlides) && parsed.heroSlides.length ? parsed.heroSlides : base.heroSlides,
         researchAreas: Array.isArray(parsed.researchAreas) && parsed.researchAreas.length ? parsed.researchAreas : base.researchAreas,
         pi: parsed.pi && typeof parsed.pi === 'object' ? { ...base.pi, ...parsed.pi } : base.pi,
         currentMembers: Array.isArray(parsed.currentMembers) ? parsed.currentMembers : base.currentMembers,
@@ -1287,7 +1203,7 @@
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1 leading-relaxed">
             <div class="font-bold">To make edits visible on OTHER computers &amp; smartphones:</div>
             <p>1. Paste your <code class="bg-white px-1 rounded border border-amber-200">firebaseConfig</code> below and click <strong>Connect &amp; Sync</strong>.</p>
-            <p>2. Click <strong>Copy Config Line for index.html</strong> and replace <code class="bg-white px-1 rounded border border-amber-200">const DEFAULT_FIREBASE_CONFIG = null;</code> in your <code class="bg-white px-1 rounded border border-amber-200">index.html</code> file before uploading to GitHub.</p>
+            <p>2. Click <strong>Copy Config Line for index.html</strong> and replace <code class="bg-white px-1 rounded border border-amber-200">const DEFAULT_FIREBASE_CONFIG = ...;</code> in your <code class="bg-white px-1 rounded border border-amber-200">index.html</code> file before uploading to GitHub.</p>
           </div>
           <textarea id="fb-config-textarea" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs">${escapeHtml(savedRaw)}</textarea>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -1522,119 +1438,79 @@
     }
 
     // =========================================================================
-    // 7. HOME PAGE (YouTube Video + Static Aligned Showcase Card + 4 Topics)
+    // 7. HOME PAGE (Single-line Title + Research Overview Schematic + 4 Topics)
     // =========================================================================
     function renderHomePage() {
-      const slides = LAB_DATA.heroSlides || [];
-      if (state.slideIndex >= slides.length) state.slideIndex = 0;
-      const currentSlide = slides[state.slideIndex] || slides[0];
       const featuredPubs = (LAB_DATA.publications || [])
         .filter((p) => p.highlight)
         .sort((a, b) => Number(b.year || 0) - Number(a.year || 0))
         .slice(0, 4);
 
-      const slideImg = currentSlide ? normalizeImageUrl(currentSlide.imageUrl) : '';
-      const slideDriveId = currentSlide ? extractGoogleDriveFileId(currentSlide.imageUrl) : '';
+      const rawFigureUrl = (LAB_DATA.homeFigureUrl && LAB_DATA.homeFigureUrl.trim()) ? LAB_DATA.homeFigureUrl.trim() : 'homepage.jpg';
+      const figureImg = normalizeImageUrl(rawFigureUrl);
+      const figureDriveId = extractGoogleDriveFileId(rawFigureUrl);
 
       return `
         <div class="page-fade">
-          <!-- Hero Section: Left Welcome & YouTube Video | Right Aligned Showcase Card -->
-          <section class="bg-gradient-to-b from-ewha-light/70 via-white to-slate-50 border-b border-slate-200/80 py-8 sm:py-12">
+          <!-- Hero Welcome Banner (Single-line title, no YouTube/slideshow) -->
+          <section class="bg-gradient-to-b from-ewha-light/70 via-white to-slate-50 border-b border-slate-200/80 py-8 sm:py-11">
             <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                <!-- Left Column (7 cols): Welcome Heading + Large YouTube Frame -->
-                <div class="lg:col-span-7 flex flex-col justify-between gap-5">
-                  <div>
-                    <h1 class="font-serif text-3xl sm:text-4xl xl:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                      Welcome to <span class="text-ewha-green">Laboratory of Molecular Oncology</span>
-                    </h1>
-                    <div class="mt-4 flex flex-wrap items-center gap-2.5">
-                      <button type="button" onclick="navigateTo('PUBLICATION')" class="px-4 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs sm:text-sm font-semibold shadow-xs transition">
-                        Explore Publications (${(LAB_DATA.publications || []).length})
-                      </button>
-                      <button type="button" onclick="navigateTo('PI')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold transition">
-                        Principal Investigator
-                      </button>
-                      <button type="button" onclick="navigateTo('Researchers')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold transition">
-                        Lab Members
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Embedded YouTube Video Frame -->
-                  <div class="w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shadow-md aspect-video">
-                    <iframe
-                      class="w-full h-full"
-                      src="https://www.youtube.com/embed/36ovK9bv94I?start=1&rel=0"
-                      title="Laboratory of Molecular Oncology Research Overview"
-                      frameborder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowfullscreen
-                    ></iframe>
-                  </div>
-                </div>
-
-                <!-- Right Column (5 cols): Fixed-Proportion Showcase Card aligned at bottom -->
-                <div class="lg:col-span-5 flex flex-col justify-end">
-                  <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden flex flex-col">
-                    <div class="relative w-full aspect-square max-h-[380px] bg-slate-900 overflow-hidden cursor-pointer group" onclick="openGalleryZoomModal(${JSON.stringify(currentSlide ? currentSlide.title : '').replace(/"/g, '&quot;')}, ${JSON.stringify(slideImg).replace(/"/g, '&quot;')}, ${JSON.stringify(currentSlide ? currentSlide.visualType : 'coculture3d').replace(/"/g, '&quot;')})">
-                      ${slideImg ? `
-                        <img src="${escapeHtml(slideImg)}" alt="${escapeHtml(currentSlide.title)}" onerror="handleImageFallback(this, '${escapeHtml(slideDriveId)}')" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                        <div class="hidden w-full h-full">${renderScientificIllustration(currentSlide.visualType)}</div>
-                      ` : renderScientificIllustration(currentSlide ? currentSlide.visualType : 'coculture3d')}
-
-                      <!-- Manual Previous / Next Controls -->
-                      ${slides.length > 1 ? `
-                        <button type="button" onclick="event.stopPropagation(); changeHeroSlide(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white flex items-center justify-center shadow-md transition" aria-label="Previous slide">
-                          ‹
-                        </button>
-                        <button type="button" onclick="event.stopPropagation(); changeHeroSlide(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white flex items-center justify-center shadow-md transition" aria-label="Next slide">
-                          ›
-                        </button>
-                      ` : ''}
-                    </div>
-
-                    <div class="p-4 bg-white border-t border-slate-100">
-                      <div class="flex items-center justify-between gap-2">
-                        <h2 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(currentSlide ? currentSlide.subtitle : '')}</h2>
-                        <span class="text-xs font-semibold text-slate-400 shrink-0">${state.slideIndex + 1} / ${slides.length}</span>
-                      </div>
-                      <p class="mt-1 text-xs text-slate-600 line-clamp-2 min-h-[2rem]">
-                        ${escapeHtml(currentSlide ? currentSlide.caption : '')}
-                      </p>
-
-                      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5">
-                          ${slides.map((_, idx) => `
-                            <button type="button" onclick="setHeroSlide(${idx})" class="h-2 rounded-full transition-all ${idx === state.slideIndex ? 'w-5 bg-ewha-green' : 'w-2 bg-slate-300 hover:bg-slate-400'}" aria-label="Slide ${idx + 1}"></button>
-                          `).join('')}
-                        </div>
-                        ${state.isAdmin ? `
-                          <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="openSlideEditorModal(${state.slideIndex})" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">Edit Slide</button>
-                            <button type="button" onclick="openSlideEditorModal(-1)" class="px-2.5 py-1 rounded-lg bg-ewha-emerald text-white text-xs font-semibold">+ Add</button>
-                          </div>
-                        ` : ''}
-                      </div>
-                    </div>
-                  </div>
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <h1 class="font-serif text-[14px] min-[380px]:text-base min-[460px]:text-lg sm:text-2xl md:text-3xl lg:text-3xl xl:text-[38px] font-black text-slate-900 tracking-tight whitespace-nowrap">
+                  Welcome to <span class="text-ewha-green">Laboratory of Molecular Oncology</span>
+                </h1>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button type="button" onclick="navigateTo('PUBLICATION')" class="px-4 py-2 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+                    Explore Publications (${(LAB_DATA.publications || []).length})
+                  </button>
+                  <button type="button" onclick="navigateTo('PI')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold transition">
+                    Principal Investigator
+                  </button>
+                  <button type="button" onclick="navigateTo('Researchers')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold transition">
+                    Lab Members
+                  </button>
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- Research Focus Section -->
-          <section class="py-12">
-            <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-              <div class="flex items-center justify-between gap-4 mb-6">
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Research</h2>
+          <!-- Research Focus Section with Featured 4-Panel Overview Figure -->
+          <section class="py-10 sm:py-12">
+            <div class="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Research</h2>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Molecular Mechanisms of Lung Cancer Metastasis, Tumor Microenvironment &amp; Non-Coding RNA Networks</p>
+                </div>
                 ${state.isAdmin ? `
-                  <button type="button" onclick="openResearchTopicModal(-1)" class="px-3 py-1.5 rounded-xl bg-ewha-green text-white text-xs font-semibold">
-                    + Add Research Topic
-                  </button>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="openHomeFigureEditorModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+                      Edit Figure
+                    </button>
+                    <button type="button" onclick="openResearchTopicModal(-1)" class="px-3.5 py-1.5 rounded-xl bg-ewha-green hover:bg-ewha-dark text-white text-xs font-semibold">
+                      + Add Research Topic
+                    </button>
+                  </div>
                 ` : ''}
               </div>
 
+              <!-- Main Research Overview Schematic Figure -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-3 sm:p-5 shadow-sm overflow-hidden">
+                <div class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 cursor-pointer group" onclick="openHomeFigureZoomModal()">
+                  <img
+                    src="${escapeHtml(figureImg)}"
+                    alt="Research Overview — Laboratory of Molecular Oncology"
+                    onerror="handleImageFallback(this, '${escapeHtml(figureDriveId)}')"
+                    class="w-full h-auto block mx-auto group-hover:opacity-98 transition"
+                  />
+                  <div class="hidden p-8 text-center space-y-2">
+                    <p class="font-serif font-bold text-slate-700 text-base">Research Overview Schematic (homepage.jpg)</p>
+                    <p class="text-xs text-slate-500">Upload <code class="bg-slate-200 px-1.5 py-0.5 rounded">homepage.jpg</code> alongside <code class="bg-slate-200 px-1.5 py-0.5 rounded">index.html</code> or click <strong>Edit Figure</strong> in Admin Mode to link a Google Drive image.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 Core Research Area Cards -->
               <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
                 ${(LAB_DATA.researchAreas || []).map((area, idx) => `
                   <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-ewha-emerald/50 transition flex flex-col justify-between">
@@ -1692,16 +1568,64 @@
       `;
     }
 
-    function changeHeroSlide(delta) {
-      const len = (LAB_DATA.heroSlides || []).length;
-      if (!len) return;
-      state.slideIndex = (state.slideIndex + delta + len) % len;
-      renderCurrentPage();
+    function openHomeFigureZoomModal() {
+      const rawFigureUrl = (LAB_DATA.homeFigureUrl && LAB_DATA.homeFigureUrl.trim()) ? LAB_DATA.homeFigureUrl.trim() : 'homepage.jpg';
+      const figureImg = normalizeImageUrl(rawFigureUrl);
+      openGalleryZoomModal('Research Overview — Laboratory of Molecular Oncology', figureImg, 'pathway');
     }
 
-    function setHeroSlide(idx) {
-      state.slideIndex = idx;
+    function openHomeFigureEditorModal() {
+      const currentUrl = LAB_DATA.homeFigureUrl || 'homepage.jpg';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="font-serif text-lg font-bold text-slate-900">Edit Main Research Overview Figure</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Google Drive Share Link or Image Path</label>
+            <input id="ed-home-fig-url" type="text" value="${escapeHtml(currentUrl)}" placeholder="homepage.jpg or https://drive.google.com/file/d/..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Or Upload Image File from Computer</label>
+            <input type="file" accept="image/*" onchange="handleHomeFigureFileUpload(this)" class="w-full text-xs text-slate-600" />
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2">
+            <button type="button" onclick="resetHomeFigureUrl()" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold">Default (homepage.jpg)</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+              <button type="button" onclick="saveHomeFigureEditor()" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Figure</button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function handleHomeFigureFileUpload(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const inp = document.getElementById('ed-home-fig-url');
+        if (inp) inp.value = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveHomeFigureEditor() {
+      LAB_DATA.homeFigureUrl = (document.getElementById('ed-home-fig-url')?.value || '').trim() || 'homepage.jpg';
+      saveLabData();
+      closeModal();
       renderCurrentPage();
+      showToast('Main research figure updated.');
+    }
+
+    function resetHomeFigureUrl() {
+      LAB_DATA.homeFigureUrl = 'homepage.jpg';
+      saveLabData();
+      closeModal();
+      renderCurrentPage();
+      showToast('Set to homepage.jpg.');
     }
 
     // =========================================================================
@@ -1718,7 +1642,7 @@
             <!-- Top Profile Card -->
             <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
               <div class="flex flex-col md:flex-row gap-6 sm:gap-8 items-start">
-                <!-- PI Photo Slot (Replaces YHA badge; directly editable) -->
+                <!-- PI Photo Slot -->
                 <div class="w-40 sm:w-48 shrink-0 flex flex-col items-center gap-2.5">
                   <div class="w-40 h-48 sm:w-48 sm:h-56 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center relative shadow-xs">
                     ${piImg ? `
@@ -1902,7 +1826,7 @@
     }
 
     // =========================================================================
-    // 9. RESEARCHERS PAGE (No top subtitle, no bottom Open Positions banner)
+    // 9. RESEARCHERS PAGE
     // =========================================================================
     function renderResearchersPage() {
       const members = LAB_DATA.currentMembers || [];
@@ -2233,7 +2157,7 @@
                 const driveId = extractGoogleDriveFileId(item.imageUrl);
                 return `
                   <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
-                    <div class="relative bg-slate-900 cursor-pointer group overflow-hidden max-h-72" onclick="openGalleryZoomModal(${JSON.stringify(item.title).replace(/"/g, '&quot;')}, ${JSON.stringify(imgSrc).replace(/"/g, '&quot;')}, ${JSON.stringify(item.visualType || 'conference').replace(/"/g, '&quot;')})">
+                    <div class="relative bg-slate-900 cursor-pointer group overflow-hidden max-h-72" onclick="openGalleryItemZoom(${item.originalIdx})">
                       ${imgSrc ? `
                         <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" onerror="handleImageFallback(this, '${escapeHtml(driveId)}')" class="w-full h-auto max-h-72 object-cover object-top block group-hover:opacity-95 transition" />
                         <div class="hidden">${renderScientificIllustration(item.visualType || 'conference')}</div>
@@ -2272,6 +2196,13 @@
       renderCurrentPage();
     }
 
+    function openGalleryItemZoom(idx) {
+      const item = (LAB_DATA.galleryItems || [])[idx];
+      if (!item) return;
+      const imgSrc = normalizeImageUrl(item.imageUrl);
+      openGalleryZoomModal(item.title || 'Gallery Photo', imgSrc, item.visualType || 'conference');
+    }
+
     function openGalleryZoomModal(title, imgUrl, visualType) {
       openModal(`
         <div class="space-y-3">
@@ -2286,45 +2217,6 @@
           </div>
         </div>
       `, 'max-w-4xl');
-    }
-
-    function openQuickDriveGalleryModal(idx) {
-      const item = LAB_DATA.galleryItems[idx];
-      if (!item) return;
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <h3 class="font-serif text-lg font-bold text-slate-900">Link Google Drive Photo</h3>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
-          </div>
-          <p class="text-xs text-slate-600">Target card: <strong>${escapeHtml(item.title)}</strong></p>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Google Drive Share Link</label>
-            <input id="quick-gal-url" type="text" value="${escapeHtml(item.imageUrl || '')}" placeholder="https://drive.google.com/file/d/..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
-            <select id="quick-gal-cat" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
-              ${['Lab Events', 'Conferences', 'Etc'].map((c) => `<option value="${c}" ${normalizeGalleryCategory(item.category) === c ? 'selected' : ''}>${c}</option>`).join('')}
-            </select>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-            <button type="button" onclick="saveQuickDriveGallery(${idx})" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Connect Photo</button>
-          </div>
-        </div>
-      `, 'max-w-md');
-    }
-
-    function saveQuickDriveGallery(idx) {
-      const item = LAB_DATA.galleryItems[idx];
-      if (!item) return;
-      item.imageUrl = (document.getElementById('quick-gal-url')?.value || '').trim();
-      item.category = normalizeGalleryCategory(document.getElementById('quick-gal-cat')?.value || 'Etc');
-      saveLabData();
-      closeModal();
-      renderCurrentPage();
-      showToast('Gallery photo linked!');
     }
 
     function openBatchDriveGalleryModal() {
@@ -2444,7 +2336,7 @@
             <h3 class="font-serif text-lg font-bold text-slate-900">Administrator CMS Mode</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
           </div>
-          <p class="text-xs text-slate-600">Enter the administrator passcode to manage slides, PI profile, researchers, publications, and gallery items.</p>
+          <p class="text-xs text-slate-600">Enter the administrator passcode to manage research content, PI profile, researchers, publications, and gallery items.</p>
           <input id="admin-passcode-input" type="password" value="" placeholder="Enter passcode" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitAdminLogin()" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm" />
           <div class="flex justify-end gap-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
@@ -2568,60 +2460,6 @@
       saveLabData();
       closeModal();
       showToast('Restored default Ewha emblem.');
-    }
-
-    function openSlideEditorModal(idx) {
-      const isNew = idx < 0;
-      const slide = isNew ? { title: '', subtitle: '', caption: '', visualType: 'coculture3d', imageUrl: '' } : LAB_DATA.heroSlides[idx];
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <h3 class="font-serif text-lg font-bold text-slate-900">${isNew ? 'Add Showcase Slide' : 'Edit Showcase Slide'}</h3>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Slide Title</label>
-            <input id="ed-slide-title" type="text" value="${escapeHtml(slide.title)}" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Subtitle</label>
-            <input id="ed-slide-sub" type="text" value="${escapeHtml(slide.subtitle)}" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Caption</label>
-            <textarea id="ed-slide-cap" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs">${escapeHtml(slide.caption)}</textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Google Drive Photo Share Link or Image URL</label>
-            <input id="ed-slide-url" type="text" value="${escapeHtml(slide.imageUrl || '')}" placeholder="https://drive.google.com/file/d/..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-            <button type="button" onclick="saveSlideEditor(${idx})" class="px-4 py-2 rounded-xl bg-ewha-green text-white text-xs font-bold">Save Slide</button>
-          </div>
-        </div>
-      `, 'max-w-lg');
-    }
-
-    function saveSlideEditor(idx) {
-      const updated = {
-        id: idx >= 0 ? LAB_DATA.heroSlides[idx].id : 'slide-' + Date.now(),
-        title: (document.getElementById('ed-slide-title')?.value || '').trim() || 'Lab Figure',
-        subtitle: (document.getElementById('ed-slide-sub')?.value || '').trim(),
-        caption: (document.getElementById('ed-slide-cap')?.value || '').trim(),
-        visualType: idx >= 0 ? LAB_DATA.heroSlides[idx].visualType : 'coculture3d',
-        imageUrl: (document.getElementById('ed-slide-url')?.value || '').trim()
-      };
-      if (idx >= 0) {
-        LAB_DATA.heroSlides[idx] = updated;
-      } else {
-        LAB_DATA.heroSlides.push(updated);
-        state.slideIndex = LAB_DATA.heroSlides.length - 1;
-      }
-      saveLabData();
-      closeModal();
-      renderCurrentPage();
-      showToast('Slide saved.');
     }
 
     function openResearchTopicModal(idx) {
